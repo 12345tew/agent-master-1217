@@ -58,7 +58,7 @@ echo       虚拟环境创建完成
 
 REM ==================== 2. 后端依赖 ====================
 echo [2/5] 检查后端依赖 ...
-"%PY%" -c "import fastapi, uvicorn, aiosqlite, fakeredis, alembic, sqlalchemy" >nul 2>&1
+"%PY%" -c "import fastapi, uvicorn, aiosqlite, fakeredis, alembic, sqlalchemy, minio" >nul 2>&1
 if errorlevel 1 (
     echo       正在安装后端依赖，首次运行可能需要几分钟 ...
     "%PY%" -m pip install -r requirements.txt
