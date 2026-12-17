@@ -34,6 +34,13 @@ export interface PageResult<T> {
   page_size: number
 }
 
+/** 对应后端 schema.py:MyPermissionsRead */
+export interface MyPermissions {
+  roles: string[]
+  permissions: string[]
+  is_superuser: boolean
+}
+
 export const apiSystemService = {
   // ---- 用户 ----
   async getUsers(params?: { page?: number; page_size?: number; keyword?: string }): Promise<PageResult<BackendUser>> {
@@ -58,6 +65,16 @@ export const apiSystemService = {
 
   async getCurrentUser(): Promise<BackendUser> {
     return apiClient.get('/users/me')
+  },
+
+  /**
+   * 当前用户的角色与权限码，供前端控制菜单/按钮/路由。
+   *
+   * 后端保证：超管的 permissions 是**全部权限码**（而非空集），同时
+   * is_superuser 为 true。两者都要用，见 PermissionContext 的说明。
+   */
+  async getMyPermissions(): Promise<MyPermissions> {
+    return apiClient.get('/users/me/permissions')
   },
 
   // ---- 角色 ----

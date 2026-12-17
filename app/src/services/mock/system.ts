@@ -270,4 +270,20 @@ export const mockSystemService = {
   async deletePermission(id: string): Promise<void> {
     await new Promise(r => setTimeout(r, 300));
   },
+
+  /**
+   * 权限上下文（PROJECT_SPEC_V2 §2.5.7）。
+   *
+   * Mock 模式下**刻意**返回超管语义，不做任何拦截：Mock 是用来「看界面」的，
+   * 如果这里也按权限拦截，演示时大量按钮会点不动，反而降低可用性。
+   * 这是设计决定，不是遗漏；真实权限由后端强制，前端隐藏只是体验。
+   */
+  async getMyPermissions(): Promise<{ roles: string[]; permissions: string[]; is_superuser: boolean }> {
+    await new Promise(r => setTimeout(r, 100));
+    return {
+      roles: ['super_admin'],
+      permissions: mockPermissions.map(p => p.code),
+      is_superuser: true,
+    };
+  },
 };
