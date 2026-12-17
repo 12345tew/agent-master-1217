@@ -2,6 +2,8 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.infra.database import get_db
 from src.core.base_schema import ResponseSchema, PageResult
+from src.core.deps import CurrentUser
+from src.core.permissions import require_permission
 from src.core.deps import PageParams
 from src.modules.agent.schema import (
     AgentCreate, AgentUpdate, AgentRead,
@@ -20,6 +22,7 @@ def get_agent_service(db: AsyncSession = Depends(get_db)) -> AgentService:
 async def create_agent(
     data: AgentCreate,
     svc: AgentService = Depends(get_agent_service),
+    current: CurrentUser = Depends(require_permission("agent:create")),
 ):
     result = await svc.create_agent(data)
     return ResponseSchema(data=result)
@@ -29,6 +32,7 @@ async def create_agent(
 async def list_agents(
     params: PageParams = Depends(),
     svc: AgentService = Depends(get_agent_service),
+    current: CurrentUser = Depends(require_permission("agent:read")),
 ):
     page_result = await svc.list_agents(params)
     return ResponseSchema(data=page_result)
@@ -38,6 +42,7 @@ async def list_agents(
 async def get_agent(
     agent_id: int,
     svc: AgentService = Depends(get_agent_service),
+    current: CurrentUser = Depends(require_permission("agent:read")),
 ):
     result = await svc.get_agent(agent_id)
     return ResponseSchema(data=result)
@@ -47,6 +52,7 @@ async def get_agent(
 async def update_agent(
     agent_id: int, data: AgentUpdate,
     svc: AgentService = Depends(get_agent_service),
+    current: CurrentUser = Depends(require_permission("agent:update")),
 ):
     result = await svc.update_agent(agent_id, data)
     return ResponseSchema(data=result)
@@ -56,6 +62,7 @@ async def update_agent(
 async def delete_agent(
     agent_id: int,
     svc: AgentService = Depends(get_agent_service),
+    current: CurrentUser = Depends(require_permission("agent:delete")),
 ):
     await svc.delete_agent(agent_id)
     return ResponseSchema(message="删除成功")
@@ -65,6 +72,7 @@ async def delete_agent(
 async def start_agent(
     agent_id: int,
     svc: AgentService = Depends(get_agent_service),
+    current: CurrentUser = Depends(require_permission("agent:publish")),
 ):
     result = await svc.start_agent(agent_id)
     return ResponseSchema(data=result)
@@ -74,6 +82,7 @@ async def start_agent(
 async def stop_agent(
     agent_id: int,
     svc: AgentService = Depends(get_agent_service),
+    current: CurrentUser = Depends(require_permission("agent:publish")),
 ):
     result = await svc.stop_agent(agent_id)
     return ResponseSchema(data=result)
@@ -83,6 +92,7 @@ async def stop_agent(
 async def publish_agent(
     agent_id: int, data: PublishRequest,
     svc: AgentService = Depends(get_agent_service),
+    current: CurrentUser = Depends(require_permission("agent:publish")),
 ):
     result = await svc.publish(agent_id, data)
     return ResponseSchema(data=result)
@@ -92,6 +102,7 @@ async def publish_agent(
 async def get_versions(
     agent_id: int,
     svc: AgentService = Depends(get_agent_service),
+    current: CurrentUser = Depends(require_permission("agent:read")),
 ):
     results = await svc.get_versions(agent_id)
     return ResponseSchema(data=results)
@@ -101,6 +112,7 @@ async def get_versions(
 async def rollback_agent(
     agent_id: int, data: RollbackRequest,
     svc: AgentService = Depends(get_agent_service),
+    current: CurrentUser = Depends(require_permission("agent:publish")),
 ):
     result = await svc.rollback(agent_id, data)
     return ResponseSchema(data=result)

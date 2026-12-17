@@ -2,6 +2,8 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.infra.database import get_db
 from src.core.base_schema import ResponseSchema, PageResult
+from src.core.deps import CurrentUser
+from src.core.permissions import require_permission
 from src.core.deps import PageParams
 from src.modules.prompt.schema import (
     PromptCreate, PromptUpdate, PromptRead,
@@ -20,6 +22,7 @@ def get_prompt_service(db: AsyncSession = Depends(get_db)) -> PromptService:
 async def create_prompt(
     data: PromptCreate,
     svc: PromptService = Depends(get_prompt_service),
+    current: CurrentUser = Depends(require_permission("prompt:create")),
 ):
     result = await svc.create_prompt(data)
     return ResponseSchema(data=result)
@@ -29,6 +32,7 @@ async def create_prompt(
 async def list_prompts(
     params: PageParams = Depends(),
     svc: PromptService = Depends(get_prompt_service),
+    current: CurrentUser = Depends(require_permission("prompt:read")),
 ):
     page_result = await svc.list_prompts(params)
     return ResponseSchema(data=page_result)
@@ -38,6 +42,7 @@ async def list_prompts(
 async def get_prompt(
     prompt_id: int,
     svc: PromptService = Depends(get_prompt_service),
+    current: CurrentUser = Depends(require_permission("prompt:read")),
 ):
     result = await svc.get_prompt(prompt_id)
     return ResponseSchema(data=result)
@@ -48,6 +53,7 @@ async def update_prompt(
     prompt_id: int,
     data: PromptUpdate,
     svc: PromptService = Depends(get_prompt_service),
+    current: CurrentUser = Depends(require_permission("prompt:update")),
 ):
     result = await svc.update_prompt(prompt_id, data)
     return ResponseSchema(data=result)
@@ -57,6 +63,7 @@ async def update_prompt(
 async def delete_prompt(
     prompt_id: int,
     svc: PromptService = Depends(get_prompt_service),
+    current: CurrentUser = Depends(require_permission("prompt:delete")),
 ):
     await svc.delete_prompt(prompt_id)
     return ResponseSchema(message="删除成功")
@@ -67,6 +74,7 @@ async def publish_prompt(
     prompt_id: int,
     data: PublishRequest,
     svc: PromptService = Depends(get_prompt_service),
+    current: CurrentUser = Depends(require_permission("prompt:publish")),
 ):
     result = await svc.publish(prompt_id, data)
     return ResponseSchema(data=result)
@@ -76,6 +84,7 @@ async def publish_prompt(
 async def get_versions(
     prompt_id: int,
     svc: PromptService = Depends(get_prompt_service),
+    current: CurrentUser = Depends(require_permission("prompt:read")),
 ):
     results = await svc.get_versions(prompt_id)
     return ResponseSchema(data=results)
@@ -86,6 +95,7 @@ async def rollback_prompt(
     prompt_id: int,
     data: RollbackRequest,
     svc: PromptService = Depends(get_prompt_service),
+    current: CurrentUser = Depends(require_permission("prompt:publish")),
 ):
     result = await svc.rollback(prompt_id, data)
     return ResponseSchema(data=result)

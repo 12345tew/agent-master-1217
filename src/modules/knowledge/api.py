@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends, UploadFile, File, BackgroundTasks
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.modules.user.model import User
-from src.core.deps import get_current_user
 from src.infra.database import get_db
 from src.core.base_schema import ResponseSchema, PageResult
+from src.core.deps import CurrentUser
+from src.core.permissions import require_permission
 from src.core.deps import PageParams
 from src.modules.knowledge.schema import (
     KnowledgeBaseCreate, KnowledgeBaseUpdate, KnowledgeBaseConfigUpdate, KnowledgeBaseRead,
@@ -26,6 +26,7 @@ def get_knowledge_service(db: AsyncSession = Depends(get_db)) -> KnowledgeServic
 async def create_kb(
     data: KnowledgeBaseCreate,
     svc: KnowledgeService = Depends(get_knowledge_service),
+    current: CurrentUser = Depends(require_permission("knowledge:create")),
 ):
     result = await svc.create_kb(data)
     return ResponseSchema(data=result)
@@ -35,6 +36,7 @@ async def create_kb(
 async def list_kbs(
     params: PageParams = Depends(),
     svc: KnowledgeService = Depends(get_knowledge_service),
+    current: CurrentUser = Depends(require_permission("knowledge:read")),
 ):
     page_result = await svc.list_kbs(params)
     return ResponseSchema(data=page_result)
@@ -44,6 +46,7 @@ async def list_kbs(
 async def get_kb(
     kb_id: int,
     svc: KnowledgeService = Depends(get_knowledge_service),
+    current: CurrentUser = Depends(require_permission("knowledge:read")),
 ):
     result = await svc.get_kb(kb_id)
     return ResponseSchema(data=result)
@@ -53,6 +56,7 @@ async def get_kb(
 async def update_kb(
     kb_id: int, data: KnowledgeBaseUpdate,
     svc: KnowledgeService = Depends(get_knowledge_service),
+    current: CurrentUser = Depends(require_permission("knowledge:update")),
 ):
     result = await svc.update_kb(kb_id, data)
     return ResponseSchema(data=result)
@@ -62,6 +66,7 @@ async def update_kb(
 async def update_kb_config(
     kb_id: int, data: KnowledgeBaseConfigUpdate,
     svc: KnowledgeService = Depends(get_knowledge_service),
+    current: CurrentUser = Depends(require_permission("knowledge:update")),
 ):
     result = await svc.update_kb_config(kb_id, data)
     return ResponseSchema(data=result)
@@ -71,6 +76,7 @@ async def update_kb_config(
 async def delete_kb(
     kb_id: int,
     svc: KnowledgeService = Depends(get_knowledge_service),
+    current: CurrentUser = Depends(require_permission("knowledge:delete")),
 ):
     await svc.delete_kb(kb_id)
     return ResponseSchema(message="删除成功")
@@ -82,7 +88,7 @@ async def delete_kb(
 async def upload_document(
     kb_id: int,
     background_tasks: BackgroundTasks,
-    user: User = Depends(get_current_user),
+    current: CurrentUser = Depends(require_permission("knowledge:upload")),
     file: UploadFile = File(...),
     svc: KnowledgeService = Depends(get_knowledge_service),
 ):
@@ -93,7 +99,7 @@ async def upload_document(
         file_name=file.filename,
         file_type=file.content_type,
         file_bytes=file_bytes,
-        current_user=str(user.id),
+        current_user=str(current.id),
         background_tasks=background_tasks,
     )
     return ResponseSchema(data=resp)
@@ -104,6 +110,7 @@ async def list_documents(
     kb_id: int,
     params: PageParams = Depends(),
     svc: KnowledgeService = Depends(get_knowledge_service),
+    current: CurrentUser = Depends(require_permission("knowledge:read")),
 ):
     page_result = await svc.list_documents(kb_id, params)
     return ResponseSchema(data=page_result)
@@ -113,6 +120,7 @@ async def list_documents(
 async def delete_document(
     kb_id: int, doc_id: int,
     svc: KnowledgeService = Depends(get_knowledge_service),
+    current: CurrentUser = Depends(require_permission("knowledge:delete")),
 ):
     await svc.delete_document(kb_id, doc_id)
     return ResponseSchema(message="删除成功")
@@ -123,6 +131,7 @@ async def retry_document(
     kb_id: int, doc_id: int,
     background_tasks: BackgroundTasks,
     svc: KnowledgeService = Depends(get_knowledge_service),
+    current: CurrentUser = Depends(require_permission("knowledge:upload")),
 ):
     result = await svc.retry_document(kb_id, doc_id, background_tasks)
     return ResponseSchema(data=result)
@@ -133,6 +142,7 @@ async def list_document_segments(
     kb_id: int, doc_id: int,
     params: PageParams = Depends(),
     svc: KnowledgeService = Depends(get_knowledge_service),
+    current: CurrentUser = Depends(require_permission("knowledge:read")),
 ):
     page_result = await svc.list_document_segments(kb_id, doc_id, params)
     return ResponseSchema(data=page_result)
@@ -145,6 +155,7 @@ async def list_segments(
     kb_id: int,
     params: PageParams = Depends(),
     svc: KnowledgeService = Depends(get_knowledge_service),
+    current: CurrentUser = Depends(require_permission("knowledge:read")),
 ):
     page_result = await svc.list_segments(kb_id, params)
     return ResponseSchema(data=page_result)
@@ -154,6 +165,7 @@ async def list_segments(
 async def update_segment(
     kb_id: int, seg_id: int, data: SegmentUpdate,
     svc: KnowledgeService = Depends(get_knowledge_service),
+    current: CurrentUser = Depends(require_permission("knowledge:update")),
 ):
     result = await svc.update_segment(kb_id, seg_id, data)
     return ResponseSchema(data=result)
@@ -163,6 +175,7 @@ async def update_segment(
 async def delete_segment(
     kb_id: int, seg_id: int,
     svc: KnowledgeService = Depends(get_knowledge_service),
+    current: CurrentUser = Depends(require_permission("knowledge:delete")),
 ):
     await svc.delete_segment(kb_id, seg_id)
     return ResponseSchema(message="删除成功")
@@ -172,6 +185,7 @@ async def delete_segment(
 async def retrieval_test(
     kb_id: int, data: RetrievalTestRequest,
     svc: KnowledgeService = Depends(get_knowledge_service),
+    current: CurrentUser = Depends(require_permission("knowledge:test")),
 ):
     results = await svc.retrieval_test(kb_id, data)
     return ResponseSchema(data=results)
