@@ -25,32 +25,41 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useState } from 'react'
+import { usePermission } from '@/contexts/PermissionContext'
 
 export default function DashboardLayout() {
   const location = useLocation()
   const navigate = useNavigate()
   const [systemMenuOpen, setSystemMenuOpen] = useState(false)
 
+  const { has } = usePermission()
+
+  // permission 为 null 表示「登录即可见」；其余按权限码过滤（PROJECT_SPEC_V2 §2.5.7(2)）
   const menuItems = [
-    { path: '/', icon: LayoutDashboard, label: '工作台' },
-    { path: '/agents', icon: Bot, label: 'Agent管理' },
-    { path: '/models', icon: Brain, label: '模型管理' },
-    { path: '/prompts', icon: FileText, label: 'Prompt管理' },
-    { path: '/knowledge', icon: Database, label: '知识库' },
-    { path: '/tools', icon: Wrench, label: '工具管理' },
-    { path: '/conversations', icon: MessageSquare, label: '对话日志' },
-    { path: '/analytics', icon: BarChart3, label: '数据统计' },
+    { path: '/', icon: LayoutDashboard, label: '工作台', permission: null as string | null },
+    { path: '/agents', icon: Bot, label: 'Agent管理', permission: 'agent:read' },
+    { path: '/models', icon: Brain, label: '模型管理', permission: 'model:read' },
+    { path: '/prompts', icon: FileText, label: 'Prompt管理', permission: 'prompt:read' },
+    { path: '/knowledge', icon: Database, label: '知识库', permission: 'knowledge:read' },
+    { path: '/tools', icon: Wrench, label: '工具管理', permission: 'tool:read' },
+    { path: '/conversations', icon: MessageSquare, label: '对话日志', permission: 'conversation:read' },
+    { path: '/analytics', icon: BarChart3, label: '数据统计', permission: 'analytics:read' },
   ]
 
   const systemMenuItems = [
-    { path: '/system/users', label: '用户管理' },
-    { path: '/system/roles', label: '角色管理' },
-    { path: '/system/permissions', label: '权限管理' },
-    { path: '/system/api-keys', label: 'API密钥' },
-    { path: '/system/audit', label: '审计日志' },
-    { path: '/system/alerts', label: '告警规则' },
-    { path: '/system/settings', label: '系统配置' },
+    { path: '/system/users', label: '用户管理', permission: 'user:read' },
+    { path: '/system/roles', label: '角色管理', permission: 'role:read' },
+    { path: '/system/permissions', label: '权限管理', permission: 'permission:read' },
+    { path: '/system/api-keys', label: 'API密钥', permission: 'system:apikey' },
+    { path: '/system/audit', label: '审计日志', permission: 'system:audit' },
+    { path: '/system/alerts', label: '告警规则', permission: 'system:alert' },
+    { path: '/system/settings', label: '系统配置', permission: 'system:settings' },
   ]
+
+  const visibleMenuItems = menuItems.filter((m) => !m.permission || has(m.permission))
+  const visibleSystemMenuItems = systemMenuItems.filter((m) => has(m.permission))
+  // 全部子项都被过滤掉时，整个「系统管理」分组（含折叠项与分组标题）一起隐藏
+  const showSystemMenu = visibleSystemMenuItems.length > 0
 
   const isSystemPath = location.pathname.startsWith('/system')
 
@@ -104,7 +113,7 @@ export default function DashboardLayout() {
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           <div className="text-xs font-semibold text-gray-400 px-3 mb-2">平台功能</div>
           
-          {menuItems.map((item) => {
+          {visibleMenuItems.map((item) => {
             const Icon = item.icon
             const isActive = location.pathname === item.path || 
               (item.path !== '/' && location.pathname.startsWith(item.path))
@@ -129,7 +138,8 @@ export default function DashboardLayout() {
             )
           })}
           
-          {/* System Menu with Submenu */}
+          {/* System Menu with Submenu —— 所有子项都无权时整组隐藏 */}
+          {showSystemMenu && (
           <div className="pt-4">
             <div className="text-xs font-semibold text-gray-400 px-3 mb-2">系统设置</div>
             <div>
@@ -157,15 +167,15 @@ export default function DashboardLayout() {
               
               {systemMenuOpen && (
                 <div className="mt-1 ml-8 space-y-1">
-                  {systemMenuItems.map((item) => {
+                  {visibleSystemMenuItems.map((item) => {
                     const isActive = location.pathname === item.path
                     return (
                       <Link key={item.path} to={item.path}>
                         <div
                           className={`
                             px-3 py-2 rounded-lg text-sm transition-all cursor-pointer
-                            ${isActive 
-                              ? 'bg-blue-500 text-white' 
+                            ${isActive
+                              ? 'bg-blue-500 text-white'
                               : 'text-gray-600 hover:bg-gray-100'
                             }
                           `}
@@ -179,6 +189,7 @@ export default function DashboardLayout() {
               )}
             </div>
           </div>
+          )}
         </nav>
 
         {/* User Area at Bottom */}
