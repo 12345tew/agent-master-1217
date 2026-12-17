@@ -27,16 +27,17 @@ class Settings(BaseSettings):
     MINIO_SECURE: bool = False
 
 
+    # JWT 签名密钥与有效期（分钟）
+    JWT_SECRET_KEY: str = "12af38e3ab85909849bfe0b89f89075d7677438a0f14c0304a46249ae513558d"
+    JWT_EXPIRE_MINUTES: int = 30
+
     LOG_LEVEL: str = "DEBUG"
     LOG_DIR: str = "logs"
 
     @property
     def DATABASE_URL(self) -> str:
-        return (
-            f"mysql+asyncmy://{self.DB_USER}:{self.DB_PASSWORD}"
-            f"@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
-            f"?charset=utf8mb4"
-        )
+        # 本地免 Docker 开发：直接使用 SQLite 文件库，无需安装 MySQL
+        return "sqlite+aiosqlite:///./chenguang.db"
 
     # 指定环境变量文件
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}
