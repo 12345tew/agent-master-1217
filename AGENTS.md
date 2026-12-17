@@ -44,6 +44,35 @@
 - 后端：pytest + pytest-asyncio，测试在 `test/`；异步测试需 `@pytest.mark.asyncio` 装饰器（无全局 pytest 配置文件）
 - 前端：暂未配置测试运行器 (Vitest/Jest 尚未引入)
 
+## 项目级公共配置：产物交付流水线
+
+> 适用于本项目所有产物的生成与交付。只需一条命令：**`rongchuang-review-commit-push`**
+> （命令定义见 `.claude/commands/rongchuang-review-commit-push.md`，用户输入该名称即触发，等价于 `/rongchuang-review-commit-push`）。
+
+### 规则 1：所有产物必须经过双审
+
+- 审核方式：使用**两个子智能体并行**独立审核，输入相同（完整变更清单 + diff）、互不共享上下文。
+  - **AI-Review-Agent**（任务内容："你帮我审查一遍"）—— 外部 AI 评审视角的客观审查。
+  - **My-Review-Agent**（任务内容："我自己审查一遍"）—— 作者自查视角（需求对照、边界条件、遗漏文件、调试残留）。
+- 每个子智能体都需检查：是否满足需求且改动最小、是否引入安全漏洞（越权/注入/密钥泄露）、测试是否覆盖新行为、是否符合本文件代码风格（Python 类型提示 / TS 严格模式）；`start.bat` 若改动必须保持 GBK+CRLF。
+- **两个子智能体都通过**才算审核通过；任一不通过 → 汇总问题给用户，修改后两个子智能体全部重跑，直至双通过。
+
+### 规则 2：审核通过后必须提交到本地 git，commit 消息由用户指定
+
+- 将审核通过的**全部**产物提交到本地 git 仓库。
+- **commit 消息只能由用户指定**（遵循"提交与 PR 规范"的单行中文摘要）。不得自行编造或改写；用户未给出时先向用户询问，禁止跳过询问直接提交。
+- 提交前检查 `git status`，确认没有敏感文件或不应入库的文件。
+
+### 规则 3：本地提交后必须 push 到远程 GitHub 仓库
+
+- 远程名为 **`github`** → `https://github.com/12345tew/agent-master-1217.git`。
+- **注意：`origin` 是 Gitee（https://gitee.com/leifengyang/chenguang-agent-platform.git），不要 push 到 origin。**
+- 推送失败（权限/冲突/网络）时报告原因，**禁止强推或改写历史**，等待用户处理。
+
+### 一条命令执行全部三步
+
+用户输入 **`rongchuang-review-commit-push`** 时，按顺序执行：双审（并行两个子智能体）→ 本地提交（消息取自用户）→ push 到 `github`。任一步不通过则中止并汇报。完整操作步骤见 `.claude/commands/rongchuang-review-commit-push.md`。
+
 ## 提交与 PR 规范
 
 提交为单行中文摘要（如 "知识库文件上传完成"、"rbac 模块基础功能完成"）。分支命名 `Feat_xxx`；PR 流程：Fork → 功能分支 → 提交 → 创建 PR。
