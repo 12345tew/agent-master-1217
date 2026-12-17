@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.modules.role.repository import RoleRepository
 from src.core.exceptions import BizException
 from src.core.guards import ensure_superuser_floor
+from src.core.junctions import purge_user_roles
 from src.modules.user.model import User
 from src.modules.user.schema import UserCreate
 from src.modules.user.repository import UserRepository
@@ -49,6 +50,12 @@ class UserService:
             raise BizException(code=30002, message="有部分角色不存在")
 
         # 4. user.roles = role_list（整体替换）
+        #
+        # 注意：这里**刻意**不校验「是否剥掉了最后一个超管的 super_admin 角色」。
+        # 超管能力来自 User.is_superuser 字段，与角色绑定无关，
+        # 所以剥掉 super_admin 角色并不会让任何人失去超管能力，不构成锁死风险。
+        # 若日后有人把 super_admin 角色改成超管的判定依据，必须同时在
+        # ensure_superuser_floor 上补一道校验，否则平台会被锁在门外。
         user.roles = role_list
         # 5. flush + refresh
         await self.repo.update(user)
@@ -75,4 +82,6 @@ class UserService:
         if not user:
             raise BizException(code=404, message="用户不存在")
         await ensure_superuser_floor(self.repo.db, changing_user=user, deleting=True)
+        # 显式清理关联表（SQLite 未启用外键约束，级联删除不生效）
+        await purge_user_roles(self.repo.db, user_id=user_id)
         await self.repo.delete_by_id(user_id)

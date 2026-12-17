@@ -250,7 +250,7 @@ export default function SystemUsers() {
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1">
-                      {!USE_MOCK && (
+                      {!USE_MOCK && has('user:assign-role') && (
                         <Button variant="ghost" size="sm" title="分配角色"
                           onClick={() => { setAssignUserId(u.id as number); setAssignOpen(true) }}>
                           <ShieldCheck className="h-4 w-4" />

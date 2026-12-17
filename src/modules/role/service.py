@@ -1,5 +1,6 @@
 from src.core.exceptions import BizException
 from src.core.guards import ensure_preset_role_not_deleted, ensure_role_not_in_use
+from src.core.junctions import purge_role_permissions, purge_user_roles
 from src.modules.role.schema import RoleUpdate
 from src.modules.role.model import Role
 from src.modules.role.schema import RoleCreate
@@ -49,6 +50,9 @@ class RoleService:
         role = await self.get_role(role_id)
         ensure_preset_role_not_deleted(role.code)
         await ensure_role_not_in_use(self.repo.db, role_id)
+        # 显式清理关联表（SQLite 未启用外键约束，级联删除不生效）
+        await purge_role_permissions(self.repo.db, role_id=role_id)
+        await purge_user_roles(self.repo.db, role_id=role_id)
         await self.repo.delete_by_id(role_id)
         return None
 

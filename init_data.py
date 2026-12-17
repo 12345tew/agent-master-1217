@@ -465,13 +465,19 @@ async def seed_auth(db) -> None:
         p.id for code, p in existing_perms.items() if code not in PERMISSION_CODES
     ]
     if stale_ids:
-        # 先删关联表：SQLite 未启用外键约束，permission_id 上的 ondelete=CASCADE 不生效，
-        # 只删 permissions 会留下指向已删权限的悬空绑定。
-        await db.execute(
-            delete(role_permissions).where(role_permissions.c.permission_id.in_(stale_ids))
-        )
         await db.execute(delete(Permission).where(Permission.id.in_(stale_ids)))
         await db.flush()
+
+    # 兜底：清掉所有指向已不存在权限的绑定。
+    # SQLite 未启用外键约束，级联删除不生效，悬空绑定会在 id 被复用时
+    # 变成一次真实的越权授权（详见 src/core/junctions.py 的说明）。
+    # 注意这段必须在插入新权限**之后**执行 —— 否则刚插入的行会被误判为悬空。
+    await db.execute(
+        delete(role_permissions).where(
+            role_permissions.c.permission_id.notin_(select(Permission.id))
+        )
+    )
+    await db.flush()
 
     perm_id_map = {
         code: pid

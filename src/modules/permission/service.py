@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.modules.permission.schema import PermissionUpdate
 from src.core.exceptions import ERR_PERM_NOT_FOUND, ERR_PERM_NOT_FOUND_MSG
 from src.core.exceptions import BizException
+from src.core.junctions import purge_role_permissions
 from src.modules.permission.model import Permission
 from src.modules.permission.repository import PermissionRepository
 from src.modules.permission.schema import PermissionCreate
@@ -53,13 +54,12 @@ class PermissionService:
 
 
     async def delete_permission(self, permission_id: int) -> None:
-        # # 1. 查找权限，不存在抛异常
-        # perm = await self.get_permission(permission_id)
-        #
-        # # 2. 调用 repo.delete()
-        # await self.repo.delete(perm)
-        # 直接删除
-        #
+        # 先删关联表，再删权限本身。
+        # SQLite 未启用外键约束，role_permissions.permission_id 上的
+        # ondelete="CASCADE" 不生效；而 SQLite 会复用刚空出的 rowid，
+        # 遗留的悬空绑定会在下一个权限拿到同一个 id 时，变成一次
+        # 「该角色凭空获得从未授予的权限」的真实越权。必须显式清理。
+        await purge_role_permissions(self.repo.db, permission_id=permission_id)
         await self.repo.delete_by_id(permission_id)
 
     async def search_page(self, offset: int,

@@ -212,9 +212,11 @@ export default function SystemRoles() {
           <h1 className="text-3xl font-bold">角色管理</h1>
           <p className="text-muted-foreground mt-1">管理系统角色和权限分配</p>
         </div>
+        {has('role:create') && (
         <Button onClick={() => { setEditRole(null); setFormOpen(true) }}>
           <Plus className="h-4 w-4 mr-2" />创建角色
         </Button>
+        )}
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -268,7 +270,7 @@ export default function SystemRoles() {
                         onClick={() => { setEditRole(r); setFormOpen(true) }}>
                         <Edit className="h-4 w-4" />
                       </Button>
-                      {!USE_MOCK && (
+                      {!USE_MOCK && has('role:assign-permission') && (
                         <Button variant="ghost" size="sm" title="分配权限"
                           onClick={() => { setAssignRole(r); setAssignOpen(true) }}>
                           分配权限

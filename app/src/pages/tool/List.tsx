@@ -1,3 +1,4 @@
+import { usePermission } from '@/contexts/PermissionContext'
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Plus, Edit, Trash2, ToggleLeft, ToggleRight } from 'lucide-react';
@@ -14,6 +15,7 @@ import Pagination from '@/components/Pagination';
 const PAGE_SIZE = 5;
 
 export default function ToolList() {
+  const { has } = usePermission()
   const navigate = useNavigate();
   const [tools, setTools] = useState<ToolRead[]>([]);
   const [loading, setLoading] = useState(true);
@@ -90,9 +92,11 @@ export default function ToolList() {
           <h1 className="text-3xl font-bold">工具管理</h1>
           <p className="text-muted-foreground mt-1">管理Agent可用的工具和函数</p>
         </div>
+        {has('tool:create') && (
         <Button onClick={() => navigate('/tools/create')}>
           <Plus className="h-4 w-4 mr-2" />创建工具
         </Button>
+        )}
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
@@ -162,9 +166,11 @@ export default function ToolList() {
                       <Button variant="ghost" size="sm" onClick={() => navigate(`/tools/${tool.id}/edit`)}>
                         <Edit className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => { setToolToDelete(tool.id); setDeleteDialogOpen(true); }}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      {has('tool:delete') && (
+                        <Button variant="ghost" size="sm" onClick={() => { setToolToDelete(tool.id); setDeleteDialogOpen(true); }}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>

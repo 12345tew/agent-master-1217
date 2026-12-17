@@ -18,9 +18,13 @@ export function PermissionProvider({ children }: { children: ReactNode }) {
   const [roles, setRoles] = useState<string[]>([])
   const [isSuperuser, setIsSuperuser] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     let cancelled = false
+    setLoading(true)
+    setError(null)
     systemService
       .getMyPermissions()
       .then((res) => {
@@ -29,12 +33,10 @@ export function PermissionProvider({ children }: { children: ReactNode }) {
         setRoles(res.roles)
         setIsSuperuser(res.is_superuser)
       })
-      .catch(() => {
-        // 拉取失败（如 token 过期）时保持空权限；client.ts 已经处理了跳登录
+      .catch((err) => {
+        // token 过期时 client.ts 已负责跳登录，这里只管真实失败
         if (cancelled) return
-        setPermissions(new Set())
-        setRoles([])
-        setIsSuperuser(false)
+        setError(err instanceof Error ? err.message : '无法获取权限信息')
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -42,7 +44,7 @@ export function PermissionProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [reloadKey])
 
   const value = useMemo<PermissionContextValue>(
     () => ({
@@ -55,10 +57,35 @@ export function PermissionProvider({ children }: { children: ReactNode }) {
       // 这里也必须让管理员看到完整界面 —— 见 PROJECT_SPEC_V2 反目标 2。
       has: (code: string) => isSuperuser || permissions.has(code),
     }),
-    // has 依赖 isSuperuser / permissions，故一并放入依赖
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [permissions, roles, isSuperuser, loading]
   )
+
+  // 权限未就绪时**不渲染业务界面**。
+  // 否则菜单与按钮会在权限到达前先按「无权限」渲染一遍，再刷地冒出来；
+  // 更糟的是拉取失败时会停在一个「只剩工作台」的界面里，用户完全不知道
+  // 发生了什么（client.ts 只在 401/403 时清 token，网络错误不会跳登录）。
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen text-sm text-gray-500">
+        正在加载权限…
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center h-screen gap-3 text-center">
+        <p className="text-sm text-gray-900">无法获取权限信息</p>
+        <p className="text-xs text-gray-500 max-w-md">{error}</p>
+        <button
+          className="px-4 py-2 rounded-lg bg-blue-500 text-white text-sm hover:bg-blue-600 transition-all"
+          onClick={() => setReloadKey((k) => k + 1)}
+        >
+          重试
+        </button>
+      </div>
+    )
+  }
 
   return <PermissionContext.Provider value={value}>{children}</PermissionContext.Provider>
 }

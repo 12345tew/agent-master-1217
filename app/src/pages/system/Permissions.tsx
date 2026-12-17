@@ -179,9 +179,11 @@ export default function SystemPermissions() {
           <h1 className="text-3xl font-bold">权限管理</h1>
           <p className="text-muted-foreground mt-1">管理系统权限项，分配给角色使用</p>
         </div>
+        {has('permission:create') && (
         <Button onClick={() => { setEditPerm(null); setFormOpen(true) }}>
           <Plus className="h-4 w-4 mr-2" />创建权限
         </Button>
+        )}
       </div>
 
       {/* 统计卡片 */}

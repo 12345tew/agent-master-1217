@@ -1,3 +1,4 @@
+import { usePermission } from '@/contexts/PermissionContext'
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Plus, FileText, Trash2, Settings } from 'lucide-react';
@@ -14,6 +15,7 @@ import Pagination from '@/components/Pagination';
 const PAGE_SIZE = 5;
 
 export default function KnowledgeList() {
+  const { has } = usePermission()
   const navigate = useNavigate();
   const [kbs, setKbs] = useState<KnowledgeBaseRead[]>([]);
   const [loading, setLoading] = useState(true);
@@ -74,9 +76,11 @@ export default function KnowledgeList() {
           <h1 className="text-3xl font-bold">知识库管理</h1>
           <p className="text-muted-foreground mt-1">管理RAG知识库和文档</p>
         </div>
+        {has('knowledge:create') && (
         <Button onClick={() => navigate('/knowledge/create')}>
           <Plus className="h-4 w-4 mr-2" />创建知识库
         </Button>
+        )}
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
@@ -146,9 +150,11 @@ export default function KnowledgeList() {
                       <Button variant="ghost" size="sm" onClick={() => navigate(`/knowledge/${kb.id}`)}>
                         <Settings className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => { setKbToDelete(kb.id); setDeleteDialogOpen(true); }}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      {has('knowledge:delete') && (
+                        <Button variant="ghost" size="sm" onClick={() => { setKbToDelete(kb.id); setDeleteDialogOpen(true); }}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>
