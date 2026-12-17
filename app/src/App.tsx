@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import DashboardLayout from './layouts/DashboardLayout'
 import AuthGuard from './components/AuthGuard'
+import PermissionRoute from './components/PermissionRoute'
 import { PermissionProvider } from './contexts/PermissionContext'
 import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
@@ -31,57 +32,57 @@ function App() {
           <Route path="settings" element={<Settings />} />
           
           {/* Agent Routes */}
-          <Route path="agents" element={<AgentList />} />
-          <Route path="agents/create" element={<AgentCreate />} />
-          <Route path="agents/:id" element={<AgentDetail />} />
-          <Route path="agents/:id/edit" element={<AgentCreate />} />
-          <Route path="agents/:id/test" element={<AgentTest />} />
-          <Route path="agents/:id/versions" element={<AgentVersions />} />
-          <Route path="agents/:id/monitor" element={<AgentMonitor />} />
+          <Route path="agents" element={<PermissionRoute permission="agent:read"><AgentList /></PermissionRoute>} />
+          <Route path="agents/create" element={<PermissionRoute permission="agent:read"><AgentCreate /></PermissionRoute>} />
+          <Route path="agents/:id" element={<PermissionRoute permission="agent:read"><AgentDetail /></PermissionRoute>} />
+          <Route path="agents/:id/edit" element={<PermissionRoute permission="agent:read"><AgentCreate /></PermissionRoute>} />
+          <Route path="agents/:id/test" element={<PermissionRoute permission="agent:read"><AgentTest /></PermissionRoute>} />
+          <Route path="agents/:id/versions" element={<PermissionRoute permission="agent:read"><AgentVersions /></PermissionRoute>} />
+          <Route path="agents/:id/monitor" element={<PermissionRoute permission="agent:read"><AgentMonitor /></PermissionRoute>} />
           
           {/* Model Routes */}
-          <Route path="models" element={<ModelList />} />
-          <Route path="models/create" element={<ModelCreate />} />
-          <Route path="models/:id/edit" element={<ModelCreate />} />
-          <Route path="models/:id/test" element={<ModelTest />} />
-          <Route path="models/providers" element={<ModelProviders />} />
+          <Route path="models" element={<PermissionRoute permission="model:read"><ModelList /></PermissionRoute>} />
+          <Route path="models/create" element={<PermissionRoute permission="model:read"><ModelCreate /></PermissionRoute>} />
+          <Route path="models/:id/edit" element={<PermissionRoute permission="model:read"><ModelCreate /></PermissionRoute>} />
+          <Route path="models/:id/test" element={<PermissionRoute permission="model:read"><ModelTest /></PermissionRoute>} />
+          <Route path="models/providers" element={<PermissionRoute permission="model:read"><ModelProviders /></PermissionRoute>} />
           
           {/* Prompt Routes */}
-          <Route path="prompts" element={<PromptList />} />
-          <Route path="prompts/create" element={<PromptCreate />} />
-          <Route path="prompts/:id/edit" element={<PromptCreate />} />
-          <Route path="prompts/:id/versions" element={<PromptVersions />} />
+          <Route path="prompts" element={<PermissionRoute permission="prompt:read"><PromptList /></PermissionRoute>} />
+          <Route path="prompts/create" element={<PermissionRoute permission="prompt:read"><PromptCreate /></PermissionRoute>} />
+          <Route path="prompts/:id/edit" element={<PermissionRoute permission="prompt:read"><PromptCreate /></PermissionRoute>} />
+          <Route path="prompts/:id/versions" element={<PermissionRoute permission="prompt:read"><PromptVersions /></PermissionRoute>} />
           
           {/* Knowledge Routes */}
-          <Route path="knowledge" element={<KnowledgeList />} />
-          <Route path="knowledge/create" element={<KnowledgeCreate />} />
-          <Route path="knowledge/:id" element={<KnowledgeDetail />} />
-          <Route path="knowledge/:id/documents" element={<KnowledgeDocuments />} />
-          <Route path="knowledge/:id/segments" element={<KnowledgeSegments />} />
-          <Route path="knowledge/:id/test" element={<KnowledgeTest />} />
+          <Route path="knowledge" element={<PermissionRoute permission="knowledge:read"><KnowledgeList /></PermissionRoute>} />
+          <Route path="knowledge/create" element={<PermissionRoute permission="knowledge:read"><KnowledgeCreate /></PermissionRoute>} />
+          <Route path="knowledge/:id" element={<PermissionRoute permission="knowledge:read"><KnowledgeDetail /></PermissionRoute>} />
+          <Route path="knowledge/:id/documents" element={<PermissionRoute permission="knowledge:read"><KnowledgeDocuments /></PermissionRoute>} />
+          <Route path="knowledge/:id/segments" element={<PermissionRoute permission="knowledge:read"><KnowledgeSegments /></PermissionRoute>} />
+          <Route path="knowledge/:id/test" element={<PermissionRoute permission="knowledge:read"><KnowledgeTest /></PermissionRoute>} />
           
           {/* Tool Routes */}
-          <Route path="tools" element={<ToolList />} />
-          <Route path="tools/create" element={<ToolCreate />} />
-          <Route path="tools/:id" element={<ToolDetail />} />
+          <Route path="tools" element={<PermissionRoute permission="tool:read"><ToolList /></PermissionRoute>} />
+          <Route path="tools/create" element={<PermissionRoute permission="tool:read"><ToolCreate /></PermissionRoute>} />
+          <Route path="tools/:id" element={<PermissionRoute permission="tool:read"><ToolDetail /></PermissionRoute>} />
           
           {/* Conversation Routes */}
-          <Route path="conversations" element={<ConversationList />} />
-          <Route path="conversations/:id" element={<ConversationDetail />} />
+          <Route path="conversations" element={<PermissionRoute permission="conversation:read"><ConversationList /></PermissionRoute>} />
+          <Route path="conversations/:id" element={<PermissionRoute permission="conversation:read"><ConversationDetail /></PermissionRoute>} />
           
           {/* Analytics Routes */}
-          <Route path="analytics" element={<AnalyticsUsage />} />
-          <Route path="analytics/costs" element={<AnalyticsCosts />} />
-          <Route path="analytics/evaluation" element={<AnalyticsEvaluation />} />
+          <Route path="analytics" element={<PermissionRoute permission="analytics:read"><AnalyticsUsage /></PermissionRoute>} />
+          <Route path="analytics/costs" element={<PermissionRoute permission="analytics:read"><AnalyticsCosts /></PermissionRoute>} />
+          <Route path="analytics/evaluation" element={<PermissionRoute permission="analytics:read"><AnalyticsEvaluation /></PermissionRoute>} />
           
           {/* System Routes */}
-          <Route path="system/users" element={<SystemUsers />} />
-          <Route path="system/roles" element={<SystemRoles />} />
-          <Route path="system/permissions" element={<SystemPermissions />} />
-          <Route path="system/api-keys" element={<SystemApiKeys />} />
-          <Route path="system/audit" element={<SystemAudit />} />
-          <Route path="system/alerts" element={<SystemAlerts />} />
-          <Route path="system/settings" element={<SystemSettings />} />
+          <Route path="system/users" element={<PermissionRoute permission="user:read"><SystemUsers /></PermissionRoute>} />
+          <Route path="system/roles" element={<PermissionRoute permission="role:read"><SystemRoles /></PermissionRoute>} />
+          <Route path="system/permissions" element={<PermissionRoute permission="permission:read"><SystemPermissions /></PermissionRoute>} />
+          <Route path="system/api-keys" element={<PermissionRoute permission="system:apikey"><SystemApiKeys /></PermissionRoute>} />
+          <Route path="system/audit" element={<PermissionRoute permission="system:audit"><SystemAudit /></PermissionRoute>} />
+          <Route path="system/alerts" element={<PermissionRoute permission="system:alert"><SystemAlerts /></PermissionRoute>} />
+          <Route path="system/settings" element={<PermissionRoute permission="system:settings"><SystemSettings /></PermissionRoute>} />
           <Route path="*" element={<div className="p-6 text-center text-muted-foreground">页面开发中...</div>} />
         </Route>
       </Routes>
