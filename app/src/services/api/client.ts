@@ -29,6 +29,21 @@ class ApiClient {
     }
     if (!res.ok) throw new Error(`API Error: ${res.status}`)
     const json = await res.json()
+
+    // 后端约定恒定返回 HTTP 200，错误码放在 body.code 里，
+    // 所以 token 失效（401）必须在此拦截，否则「token 过期」这条最常见的
+    // 路径不会跳登录页，只会原地报一个错。
+    if (json.code === 401) {
+      tokenStorage.remove()
+      window.location.href = '/login'
+      throw new Error(json.message || '登录已过期，请重新登录')
+    }
+    // 403：已登录但无权限。不能跳登录页 —— 否则表现为「点一下就退出登录」，
+    // 用户会以为是登录坏了，而实际是他的角色没有这个权限。
+    if (json.code === 403) {
+      throw new Error(json.message || '无权限执行该操作')
+    }
+
     // 业务错误码
     if (json.code !== undefined && json.code !== 200 && json.code !== 0) {
       throw new Error(json.message || '请求失败')
