@@ -1,3 +1,4 @@
+import { usePermission } from '@/contexts/PermissionContext'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -14,6 +15,7 @@ import Pagination from '@/components/Pagination'
 const PAGE_SIZE = 5
 
 export default function AgentList() {
+  const { has } = usePermission()
   const navigate = useNavigate()
   const [agents, setAgents] = useState<AgentRead[]>([])
   const [loading, setLoading] = useState(true)
@@ -90,9 +92,11 @@ export default function AgentList() {
           <h2 className="text-3xl font-bold tracking-tight">Agent管理</h2>
           <p className="text-muted-foreground">创建和管理智能Agent</p>
         </div>
-        <Button onClick={() => navigate('/agents/create')}>
-          <Plus className="mr-2 h-4 w-4" />新建Agent
-        </Button>
+        {has('agent:create') && (
+          <Button onClick={() => navigate('/agents/create')}>
+            <Plus className="mr-2 h-4 w-4" />新建Agent
+          </Button>
+        )}
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -167,9 +171,11 @@ export default function AgentList() {
                       <Button variant="ghost" size="icon" onClick={() => navigate(`/agents/${agent.id}/edit`)}>
                         <Settings className="h-4 w-4" />
                       </Button>
+                      {has('agent:delete') && (
                       <Button variant="ghost" size="icon" onClick={() => { setAgentToDelete(agent.id); setDeleteDialogOpen(true) }}>
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>

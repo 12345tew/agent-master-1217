@@ -1,3 +1,4 @@
+import { usePermission } from '@/contexts/PermissionContext'
 import { useState, useEffect, useCallback } from 'react'
 import { Search, Plus, Edit, Trash2, ShieldAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -68,7 +69,7 @@ function PermissionFormDialog({ open, perm, onClose, onSaved }: {
     setLoading(true); setError('')
     try {
       if (USE_MOCK) {
-        if (perm) await mockSystemService.updatePermission(String(perm.id), { name: form.name, description: form.description || undefined })
+        if (perm) await mockSystemService.updatePermission(perm.id, { name: form.name, description: form.description || undefined })
         else await mockSystemService.createPermission({ code: form.code, name: form.name, description: form.description || undefined })
       } else {
         if (perm) await apiSystemService.updatePermission(perm.id, { name: form.name, description: form.description || undefined })
@@ -122,6 +123,7 @@ function PermissionFormDialog({ open, perm, onClose, onSaved }: {
 
 // ---- 主页面 ----
 export default function SystemPermissions() {
+  const { has } = usePermission()
   const [perms, setPerms] = useState<BackendPermission[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -156,7 +158,7 @@ export default function SystemPermissions() {
   const handleDelete = async () => {
     if (!deleteTarget) return
     try {
-      if (USE_MOCK) await mockSystemService.deletePermission(String(deleteTarget.id))
+      if (USE_MOCK) await mockSystemService.deletePermission(deleteTarget.id)
       else await apiSystemService.deletePermission(deleteTarget.id)
       load()
     } catch (err) { console.error(err) }
@@ -238,10 +240,12 @@ export default function SystemPermissions() {
                         onClick={() => { setEditPerm(p); setFormOpen(true) }}>
                         <Edit className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="sm" title="删除"
-                        onClick={() => { setDeleteTarget(p); setDeleteOpen(true) }}>
-                        <Trash2 className="h-4 w-4 text-red-500" />
-                      </Button>
+                      {has('permission:delete') && (
+                        <Button variant="ghost" size="sm" title="删除"
+                          onClick={() => { setDeleteTarget(p); setDeleteOpen(true) }}>
+                          <Trash2 className="h-4 w-4 text-red-500" />
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>

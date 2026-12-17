@@ -1,3 +1,4 @@
+import { usePermission } from '@/contexts/PermissionContext'
 import { useState, useEffect, useCallback } from 'react'
 import { Search, Plus, Edit, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -160,6 +161,7 @@ function AssignPermissionsDialog({ open, role, onClose, onSaved }: {
 
 // ---- 主页面 ----
 export default function SystemRoles() {
+  const { has } = usePermission()
   const [roles, setRoles] = useState<RoleRow[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -272,10 +274,12 @@ export default function SystemRoles() {
                           分配权限
                         </Button>
                       )}
-                      <Button variant="ghost" size="sm" title="删除"
-                        onClick={() => { setDeleteTarget(r); setDeleteOpen(true) }}>
-                        <Trash2 className="h-4 w-4 text-red-500" />
-                      </Button>
+                      {has('role:delete') && (
+                        <Button variant="ghost" size="sm" title="删除"
+                          onClick={() => { setDeleteTarget(r); setDeleteOpen(true) }}>
+                          <Trash2 className="h-4 w-4 text-red-500" />
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>

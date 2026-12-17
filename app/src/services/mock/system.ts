@@ -236,8 +236,10 @@ export const mockSystemService = {
     return { ...mockSystemSettings, ...data };
   },
 
-  // 权限管理
-  async getPermissions(): Promise<{ id: string; code: string; name: string; description: string | null }[]> {
+  // 权限管理。
+  // id 用 number，与后端 BackendPermission.id 保持一致 —— 字符串 id 会让
+  // 「角色分配权限」页在 Mock/真实后端切换时因类型不一致而失效。
+  async getPermissions(): Promise<{ id: number; code: string; name: string; description: string | null }[]> {
     return mockPermissions;
   },
 
@@ -257,17 +259,17 @@ export const mockSystemService = {
 
   async createPermission(data: { code: string; name: string; description?: string }) {
     await new Promise(r => setTimeout(r, 300));
-    return { id: `perm-${Date.now()}`, code: data.code, name: data.name, description: data.description || null };
+    return { id: Date.now(), code: data.code, name: data.name, description: data.description || null };
   },
 
-  async updatePermission(id: string, data: { name?: string; description?: string }) {
+  async updatePermission(id: number, data: { name?: string; description?: string }) {
     await new Promise(r => setTimeout(r, 300));
     const perm = mockPermissions.find(p => p.id === id);
     if (!perm) throw new Error('权限不存在');
     return { ...perm, ...data };
   },
 
-  async deletePermission(id: string): Promise<void> {
+  async deletePermission(id: number): Promise<void> {
     await new Promise(r => setTimeout(r, 300));
   },
 
