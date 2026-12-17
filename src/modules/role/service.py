@@ -1,4 +1,5 @@
 from src.core.exceptions import BizException
+from src.core.guards import ensure_preset_role_not_deleted, ensure_role_not_in_use
 from src.modules.role.schema import RoleUpdate
 from src.modules.role.model import Role
 from src.modules.role.schema import RoleCreate
@@ -44,6 +45,10 @@ class RoleService:
         return role
 
     async def delete_role(self, role_id: int) -> None:
+        # 守卫：预置角色、仍被用户持有的角色都不可删除
+        role = await self.get_role(role_id)
+        ensure_preset_role_not_deleted(role.code)
+        await ensure_role_not_in_use(self.repo.db, role_id)
         await self.repo.delete_by_id(role_id)
         return None
 

@@ -2,6 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.modules.role.repository import RoleRepository
 from src.core.exceptions import BizException
+from src.core.guards import ensure_superuser_floor
 from src.modules.user.model import User
 from src.modules.user.schema import UserCreate
 from src.modules.user.repository import UserRepository
@@ -69,4 +70,9 @@ class UserService:
         return await self.repo.search_page(offset, limit, keyword)
 
     async def delete_user(self, user_id: int) -> None:
+        # 守卫：不能删掉最后一个启用的超管，否则平台失去管理入口
+        user = await self.repo.get_by_id(user_id)
+        if not user:
+            raise BizException(code=404, message="用户不存在")
+        await ensure_superuser_floor(self.repo.db, changing_user=user, deleting=True)
         await self.repo.delete_by_id(user_id)
