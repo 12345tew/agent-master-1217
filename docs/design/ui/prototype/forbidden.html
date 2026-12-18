@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>无权限 · 辰光 Agent 原型</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="no-shell" data-page="forbidden">
+  <div class="forbidden">
+    <div class="forbidden-card">
+      <div class="forbidden-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.3 4.4 2.7 17.6A1.8 1.8 0 0 0 4.3 20h15.4a1.8 1.8 0 0 0 1.6-2.4L13.7 4.4a1.8 1.8 0 0 0-3.4 0z"/>
+          <path d="M12 9.5v4.2"/><circle cx="12" cy="16.6" r="1" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <div class="forbidden-code">403 · FORBIDDEN</div>
+      <h1>你没有访问这个页面的权限</h1>
+      <p>身份没有问题，只是这件事不归你来做。请回到你有权限的页面，或联系管理员为你所在的角色补充权限。</p>
+
+      <div class="forbidden-meta">
+        <span><span class="k">所需权限</span> <span class="v">system:settings</span></span>
+        <span><span class="k">当前角色</span> <span class="v">viewer</span></span>
+        <span><span class="k">处理方式</span> <span class="v">停留原页，不跳登录</span></span>
+      </div>
+
+      <div class="forbidden-actions">
+        <a class="btn btn-primary" href="dashboard.html">返回工作台</a>
+        <a class="btn btn-default" href="index.html">原型总览</a>
+      </div>
+
+      <p class="field-hint forbidden-foot">
+        <strong>403 与 401 的区别</strong>：401 表示身份有问题，回登录页；403 表示身份没问题但缺少权限，留在原地并说明原因。
+        对应错误契约见 <code class="cell-mono">PROJECT_SPEC_V2 §2.5.4</code>。
+      </p>
+    </div>
+  </div>
+
+  <script src="assets/js/mock-data.js"></script>
+  <script src="assets/js/permission.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>审计日志 · 辰光 Agent 原型</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="system-audit" data-crumb='[["系统管理"], ["审计日志"]]' data-page-perm="system:audit">
+  <main class="page">
+    <header class="page-head">
+      <div class="page-head-main">
+        <h1 class="page-title">审计日志</h1>
+        <p class="page-desc">操作留痕。被权限拦截的请求同样记录，便于排查越权尝试。</p>
+      </div>
+    </header>
+    <div id="page-kpi"></div>
+    <div id="page-body"></div>
+    <div id="page-extra"></div>
+  </main>
+  <script src="assets/js/mock-data.js"></script>
+  <script src="assets/js/permission.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages.js"></script>
+</body>
+</html>

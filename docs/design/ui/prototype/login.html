@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 · 辰光 Agent 原型</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="no-shell" data-page="login">
+  <div class="auth">
+    <aside class="auth-aside">
+      <div class="auth-brand">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="19" height="19">
+            <path d="M12 3.6 13.8 9l5.4 1.8L13.8 12.6 12 18l-1.8-5.4L4.8 10.8 10.2 9z"/><path d="M18.6 3.4v3M20.1 4.9h-3"/>
+          </svg>
+        </span>
+        <span>
+          <span class="auth-brand-name">辰光 Agent</span>
+          <span class="auth-brand-sub">Enterprise Platform</span>
+        </span>
+      </div>
+
+      <div class="auth-pitch">
+        <h1 class="auth-h1">把 Agent 的<em>全生命周期</em>收进一个控制台</h1>
+        <p class="auth-lead">模型、Prompt、知识库、工具与权限，统一在一处编排。这一次登录之后，你能做什么，由角色说了算。</p>
+
+        <div class="auth-stats">
+          <div class="auth-stat"><div class="v">49</div><div class="k">权限码</div></div>
+          <div class="auth-stat"><div class="v">76</div><div class="k">API 端点</div></div>
+          <div class="auth-stat"><div class="v">4</div><div class="k">预置角色</div></div>
+        </div>
+
+        <div class="auth-foot">JWT 有效期 30 分钟 · 权限每次请求实时查库 · 撤销立即生效</div>
+      </div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-form">
+        <h2 class="auth-form-title">登录辰光平台</h2>
+        <p class="auth-form-note">使用平台账号继续。演示环境请从下方选择任一账号填入。</p>
+
+        <form id="login-form" data-prevent>
+          <div class="field">
+            <label class="field-label" for="u">用户名</label>
+            <input class="input" id="u" placeholder="请输入用户名" value="admin" autocomplete="username">
+          </div>
+          <div class="field">
+            <label class="field-label" for="p">密码</label>
+            <input class="input" id="p" type="password" placeholder="请输入密码" value="123456" autocomplete="current-password">
+          </div>
+          <div class="field">
+            <label class="field-label" for="c">验证码</label>
+            <div class="captcha-row">
+              <input class="input" id="c" placeholder="请输入右侧字符" value="A7K2">
+              <div class="captcha-img" id="captcha-refresh" title="点击刷新">
+                <span id="captcha-code">A7K2</span>
+              </div>
+            </div>
+            <div class="field-hint">验证码校验通过后才会校验密码（<code class="mono">POST /auth/login</code>）。</div>
+          </div>
+
+          <div class="auth-row">
+            <label class="auth-check"><input type="checkbox" checked>记住这台设备</label>
+            <a class="auth-link" href="#" data-demo-submit="忘记密码：请联系管理员重置">忘记密码？</a>
+          </div>
+
+          <div class="callout is-rust u-mb-12" id="login-error" hidden></div>
+
+          <div class="auth-submit">
+            <button class="btn btn-primary btn-lg btn-block" type="submit">登录</button>
+          </div>
+        </form>
+
+        <div class="auth-demo">
+          <div class="auth-demo-h">演示账号（点击填入）</div>
+          <div class="auth-demo-list">
+            <button class="auth-demo-item" data-fill="admin"><span class="u">admin</span><span class="r">超级管理员 · 全权限</span></button>
+            <button class="auth-demo-item" data-fill="operator1"><span class="u">operator1</span><span class="r">运营人员 · 能改不能删</span></button>
+            <button class="auth-demo-item" data-fill="viewer1"><span class="u">viewer1</span><span class="r">只读人员 · 仅查看</span></button>
+          </div>
+        </div>
+
+        <p class="field-hint auth-foot-link">
+          <a class="auth-link" href="index.html">← 返回原型总览</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script src="assets/js/mock-data.js"></script>
+  <script src="assets/js/permission.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages.js"></script>
+</body>
+</html>

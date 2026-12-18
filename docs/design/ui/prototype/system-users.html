@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用户管理 · 辰光 Agent 原型</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="system-users" data-crumb='[["系统管理"], ["用户管理"]]' data-page-perm="user:read">
+  <main class="page">
+    <header class="page-head">
+      <div class="page-head-main">
+        <h1 class="page-title">用户管理</h1>
+        <p class="page-desc">账号与角色绑定。删除用户前会校验「至少保留一个启用的超管」（附录 D.4）。</p>
+      </div>
+      <div class="page-actions"><button class="btn btn-default" data-demo-submit="已刷新列表数据"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.4 5.7"/><path d="M20.5 4.5V11h-6.5"/></svg>刷新</button></div>
+    </header>
+    <div id="page-kpi"></div>
+    <div id="page-body"></div>
+    <div id="page-extra"></div>
+  </main>
+  <script src="assets/js/mock-data.js"></script>
+  <script src="assets/js/permission.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages.js"></script>
+</body>
+</html>
