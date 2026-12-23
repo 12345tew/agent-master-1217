@@ -165,12 +165,16 @@ export default function AgentList() {
                   <TableCell>{agent.version}</TableCell>
                   <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                     <div className="flex justify-end gap-2">
-                      <Button variant="ghost" size="icon" onClick={() => handleToggleStatus(agent)}>
-                        {agent.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                      </Button>
-                      <Button variant="ghost" size="icon" onClick={() => navigate(`/agents/${agent.id}/edit`)}>
-                        <Settings className="h-4 w-4" />
-                      </Button>
+                      {has('agent:publish') && (
+                        <Button variant="ghost" size="icon" onClick={() => handleToggleStatus(agent)}>
+                          {agent.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                        </Button>
+                      )}
+                      {has('agent:update') && (
+                        <Button variant="ghost" size="icon" onClick={() => navigate(`/agents/${agent.id}/edit`)}>
+                          <Settings className="h-4 w-4" />
+                        </Button>
+                      )}
                       {has('agent:delete') && (
                       <Button variant="ghost" size="icon" onClick={() => { setAgentToDelete(agent.id); setDeleteDialogOpen(true) }}>
                         <Trash2 className="h-4 w-4 text-destructive" />

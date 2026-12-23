@@ -1,3 +1,4 @@
+import { usePermission } from '@/contexts/PermissionContext';
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,6 +12,7 @@ import { knowledgeService } from '@/services/knowledge';
 import type { KnowledgeBaseRead, RetrievalTestResult } from '@/services/knowledge';
 
 export default function KnowledgeTest() {
+  const { has } = usePermission();
   const { id } = useParams<{ id: string }>();
   const kbId = Number(id);
 
@@ -94,10 +96,12 @@ export default function KnowledgeTest() {
                   <Input type="number" min={0} max={1} step={0.05} value={threshold} onChange={e => setThreshold(Number(e.target.value))} />
                 </div>
               </div>
-              <Button className="w-full" onClick={handleSearch} disabled={loading || !query.trim()}>
-                {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Search className="h-4 w-4 mr-2" />}
-                {loading ? '检索中...' : '开始检索'}
-              </Button>
+              {has('knowledge:test') && (
+                <Button className="w-full" onClick={handleSearch} disabled={loading || !query.trim()}>
+                  {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Search className="h-4 w-4 mr-2" />}
+                  {loading ? '检索中...' : '开始检索'}
+                </Button>
+              )}
             </CardContent>
           </Card>
         </div>

@@ -1,3 +1,4 @@
+import { usePermission } from '@/contexts/PermissionContext';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Plus, X } from 'lucide-react';
@@ -15,7 +16,9 @@ import type { ProviderRead } from '@/services/model';
 const CAPABILITY_OPTIONS = ['chat', 'completion', 'embedding', 'image', 'audio', 'vision', 'function_calling'];
 
 export default function ModelCreate() {
+  const { has } = usePermission();
   const { id } = useParams<{ id: string }>();
+  const canSubmit = id ? has('model:update') : has('model:create');
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [providers, setProviders] = useState<ProviderRead[]>([]);
@@ -107,9 +110,11 @@ export default function ModelCreate() {
         </div>
         <div className="flex gap-2">
           <Button type="button" variant="outline" onClick={() => navigate('/models')}>取消</Button>
-          <Button type="submit" disabled={loading}>
-            {loading ? '保存中...' : id ? '保存修改' : '添加模型'}
-          </Button>
+          {canSubmit && (
+            <Button type="submit" disabled={loading}>
+              {loading ? '保存中...' : id ? '保存修改' : '添加模型'}
+            </Button>
+          )}
         </div>
       </div>
 

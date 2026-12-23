@@ -1,3 +1,4 @@
+import { usePermission } from '@/contexts/PermissionContext';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -16,6 +17,7 @@ const PAGE_SIZE = 5;
 const PROVIDER_TYPES = ['openai', 'anthropic', 'aliyun', 'azure', 'local', 'custom'];
 
 export default function ModelProviders() {
+  const { has } = usePermission();
   const [providers, setProviders] = useState<ProviderRead[]>([]);
   const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
@@ -107,9 +109,11 @@ export default function ModelProviders() {
           <h1 className="text-3xl font-bold">供应商管理</h1>
           <p className="text-muted-foreground mt-1">配置和管理模型供应商</p>
         </div>
+        {has('provider:create') && (
         <Button onClick={() => { setEditingProvider(null); setForm({ name: '', type: 'openai', endpoint: '', api_key: '', description: '' }); setFormOpen(true); }}>
           <Plus className="mr-2 h-4 w-4" />添加供应商
         </Button>
+        )}
       </div>
 
       <Card>
@@ -139,15 +143,21 @@ export default function ModelProviders() {
                   <TableCell>{getStatusBadge(provider.status)}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="sm" onClick={() => handleTest(provider.id)} disabled={testingId === provider.id}>
-                        <Zap className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={() => handleEdit(provider)}>
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={() => { setProviderToDelete(provider.id); setDeleteDialogOpen(true); }}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      {has('provider:test') && (
+                        <Button variant="ghost" size="sm" onClick={() => handleTest(provider.id)} disabled={testingId === provider.id}>
+                          <Zap className="h-4 w-4" />
+                        </Button>
+                      )}
+                      {has('provider:update') && (
+                        <Button variant="ghost" size="sm" onClick={() => handleEdit(provider)}>
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                      )}
+                      {has('provider:delete') && (
+                        <Button variant="ghost" size="sm" onClick={() => { setProviderToDelete(provider.id); setDeleteDialogOpen(true); }}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>

@@ -266,10 +266,12 @@ export default function SystemRoles() {
                   <TableCell>{r.permissions.length}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="sm" title="编辑"
-                        onClick={() => { setEditRole(r); setFormOpen(true) }}>
-                        <Edit className="h-4 w-4" />
-                      </Button>
+                      {has('role:update') && (
+                        <Button variant="ghost" size="sm" title="编辑"
+                          onClick={() => { setEditRole(r); setFormOpen(true) }}>
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                      )}
                       {!USE_MOCK && has('role:assign-permission') && (
                         <Button variant="ghost" size="sm" title="分配权限"
                           onClick={() => { setAssignRole(r); setAssignOpen(true) }}>

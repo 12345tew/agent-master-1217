@@ -1,3 +1,4 @@
+import { usePermission } from '@/contexts/PermissionContext';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Edit, Play, Pause } from 'lucide-react';
@@ -9,6 +10,7 @@ import { agentService } from '@/services/agent';
 import type { AgentRead, AgentVersionRead } from '@/services/agent';
 
 export default function AgentDetail() {
+  const { has } = usePermission();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [agent, setAgent] = useState<AgentRead | null>(null);
@@ -74,16 +76,20 @@ export default function AgentDetail() {
           <Badge variant={statusVariants[agent.status] ?? 'outline'}>
             {statusLabels[agent.status] ?? agent.status}
           </Badge>
-          <Button variant="outline" size="sm" onClick={() => navigate(`/agents/${id}/edit`)}>
-            <Edit className="h-4 w-4 mr-2" />编辑
-          </Button>
-          <Button variant="outline" size="sm" onClick={handleToggleStatus}>
-            {agent.status === 'active' ? (
-              <><Pause className="h-4 w-4 mr-2" />停止</>
-            ) : (
-              <><Play className="h-4 w-4 mr-2" />启动</>
-            )}
-          </Button>
+          {has('agent:update') && (
+            <Button variant="outline" size="sm" onClick={() => navigate(`/agents/${id}/edit`)}>
+              <Edit className="h-4 w-4 mr-2" />编辑
+            </Button>
+          )}
+          {has('agent:publish') && (
+            <Button variant="outline" size="sm" onClick={handleToggleStatus}>
+              {agent.status === 'active' ? (
+                <><Pause className="h-4 w-4 mr-2" />停止</>
+              ) : (
+                <><Play className="h-4 w-4 mr-2" />启动</>
+              )}
+            </Button>
+          )}
         </div>
       </div>
 

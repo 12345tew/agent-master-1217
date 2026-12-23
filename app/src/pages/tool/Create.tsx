@@ -1,3 +1,4 @@
+import { usePermission } from '@/contexts/PermissionContext';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
@@ -14,6 +15,7 @@ interface ToolParameter {
 }
 
 export default function ToolCreate() {
+  const { has } = usePermission();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -80,7 +82,9 @@ export default function ToolCreate() {
         </div>
         <div className="flex gap-2">
           <Button type="button" variant="outline" onClick={() => navigate('/tools')}>取消</Button>
-          <Button type="submit" disabled={loading}>{loading ? '创建中...' : '创建工具'}</Button>
+          {has('tool:create') && (
+            <Button type="submit" disabled={loading}>{loading ? '创建中...' : '创建工具'}</Button>
+          )}
         </div>
       </div>
 

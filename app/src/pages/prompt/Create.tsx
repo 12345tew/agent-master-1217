@@ -1,3 +1,4 @@
+import { usePermission } from '@/contexts/PermissionContext';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -32,9 +33,12 @@ const CATEGORIES = [
 const DEFAULT_CONTENT = `# 角色设定\n你是{{company}}的专业助手。\n\n# 任务要求\n1. 友好专业\n2. 准确回答\n\n当前产品: {{product}}`;
 
 export default function PromptCreate() {
+  const { has } = usePermission();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const isEdit = Boolean(id);
+  const canSave = isEdit ? has('prompt:update') : has('prompt:create');
+  const canPublish = canSave && has('prompt:publish');
 
   const [pageLoading, setPageLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
@@ -185,13 +189,17 @@ export default function PromptCreate() {
               <History className="h-4 w-4 mr-1" />版本历史
             </Button>
           )}
-          <Button variant="outline" disabled={saving} onClick={handleSaveDraft}>
-            {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-            保存草稿
-          </Button>
-          <Button disabled={saving} onClick={() => setPublishDialogOpen(true)}>
-            发布
-          </Button>
+          {canSave && (
+            <Button variant="outline" disabled={saving} onClick={handleSaveDraft}>
+              {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+              保存草稿
+            </Button>
+          )}
+          {canPublish && (
+            <Button disabled={saving} onClick={() => setPublishDialogOpen(true)}>
+              发布
+            </Button>
+          )}
         </div>
       </div>
 

@@ -1,3 +1,4 @@
+import { usePermission } from '@/contexts/PermissionContext';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Plus, Settings, Trash2, MessageSquare } from 'lucide-react';
@@ -14,6 +15,7 @@ import Pagination from '@/components/Pagination';
 const PAGE_SIZE = 5;
 
 export default function ModelList() {
+  const { has } = usePermission();
   const navigate = useNavigate();
   const [models, setModels] = useState<ModelRead[]>([]);
   const [loading, setLoading] = useState(true);
@@ -73,9 +75,11 @@ export default function ModelList() {
           <Button variant="outline" onClick={() => navigate('/models/providers')}>
             <Settings className="mr-2 h-4 w-4" />供应商管理
           </Button>
+          {has('model:create') && (
           <Button onClick={() => navigate('/models/create')}>
             <Plus className="mr-2 h-4 w-4" />添加模型
           </Button>
+          )}
         </div>
       </div>
 
@@ -150,12 +154,16 @@ export default function ModelList() {
                       <Button variant="ghost" size="sm" onClick={() => navigate(`/models/${model.id}/test`)}>
                         <MessageSquare className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => navigate(`/models/${model.id}/edit`)}>
-                        <Settings className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={() => { setModelToDelete(model.id); setDeleteDialogOpen(true); }}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      {has('model:update') && (
+                        <Button variant="ghost" size="sm" onClick={() => navigate(`/models/${model.id}/edit`)}>
+                          <Settings className="h-4 w-4" />
+                        </Button>
+                      )}
+                      {has('model:delete') && (
+                        <Button variant="ghost" size="sm" onClick={() => { setModelToDelete(model.id); setDeleteDialogOpen(true); }}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>

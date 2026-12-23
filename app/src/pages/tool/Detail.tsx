@@ -1,3 +1,4 @@
+import { usePermission } from '@/contexts/PermissionContext';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Play } from 'lucide-react';
@@ -12,6 +13,7 @@ import { toolService } from '@/services/tool';
 import type { ToolRead } from '@/services/tool';
 
 export default function ToolDetail() {
+  const { has } = usePermission();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [tool, setTool] = useState<ToolRead | null>(null);
@@ -72,7 +74,9 @@ export default function ToolDetail() {
             </div>
           </div>
         </div>
-        <Button variant="outline" onClick={() => navigate(`/tools/${id}/edit`)}>编辑</Button>
+        {has('tool:update') && (
+          <Button variant="outline" onClick={() => navigate(`/tools/${id}/edit`)}>编辑</Button>
+        )}
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -151,10 +155,12 @@ export default function ToolDetail() {
                   placeholder='{"param1": "value1"}'
                 />
               </div>
-              <Button className="w-full" onClick={handleTest} disabled={testing}>
-                <Play className="h-4 w-4 mr-2" />
-                {testing ? '执行中...' : '执行测试'}
-              </Button>
+              {has('tool:execute') && (
+                <Button className="w-full" onClick={handleTest} disabled={testing}>
+                  <Play className="h-4 w-4 mr-2" />
+                  {testing ? '执行中...' : '执行测试'}
+                </Button>
+              )}
             </CardContent>
           </Card>
 

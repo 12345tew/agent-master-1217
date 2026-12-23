@@ -153,19 +153,21 @@ export default function PromptList() {
                   <TableCell>{getStatusBadge(prompt.status)}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      {prompt.status === 'draft' && (
-                        <Button variant="ghost" size="sm" onClick={() => handlePublish(prompt.id)}>
+                      {prompt.status === 'draft' && has('prompt:publish') && (
+                        <Button variant="ghost" size="sm" title="发布" onClick={() => handlePublish(prompt.id)}>
                           <BookOpen className="h-4 w-4" />
                         </Button>
                       )}
-                      <Button variant="ghost" size="sm" onClick={() => navigate(`/prompts/${prompt.id}/edit`)}>
-                        <Edit className="h-4 w-4" />
-                      </Button>
+                      {has('prompt:update') && (
+                        <Button variant="ghost" size="sm" title="编辑" onClick={() => navigate(`/prompts/${prompt.id}/edit`)}>
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                      )}
                       <Button variant="ghost" size="sm" onClick={() => navigate(`/prompts/${prompt.id}/versions`)}>
                         版本
                       </Button>
                       {has('prompt:delete') && (
-                        <Button variant="ghost" size="sm" onClick={() => { setPromptToDelete(prompt.id); setDeleteDialogOpen(true); }}>
+                        <Button variant="ghost" size="sm" title="删除" onClick={() => { setPromptToDelete(prompt.id); setDeleteDialogOpen(true); }}>
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                       )}

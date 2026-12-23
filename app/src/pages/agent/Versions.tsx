@@ -1,3 +1,4 @@
+import { usePermission } from '@/contexts/PermissionContext';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, RotateCcw } from 'lucide-react';
@@ -9,6 +10,7 @@ import { agentService } from '@/services/agent';
 import type { AgentVersionRead } from '@/services/agent';
 
 export default function AgentVersions() {
+  const { has } = usePermission();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [versions, setVersions] = useState<AgentVersionRead[]>([]);
@@ -88,7 +90,7 @@ export default function AgentVersions() {
                     </TableCell>
                     <TableCell>{v.changelog ?? '-'}</TableCell>
                     <TableCell>
-                      {!v.is_current && (
+                      {!v.is_current && has('agent:publish') && (
                         <Button
                           variant="ghost"
                           size="sm"

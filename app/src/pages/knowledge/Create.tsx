@@ -1,3 +1,4 @@
+import { usePermission } from '@/contexts/PermissionContext';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { knowledgeService } from '@/services/knowledge';
 
 export default function KnowledgeCreate() {
+  const { has } = usePermission();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -48,9 +50,11 @@ export default function KnowledgeCreate() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => navigate('/knowledge')}>取消</Button>
-          <Button form="kb-form" type="submit" disabled={loading}>
-            {loading ? '创建中...' : '创建'}
-          </Button>
+          {has('knowledge:create') && (
+            <Button form="kb-form" type="submit" disabled={loading}>
+              {loading ? '创建中...' : '创建'}
+            </Button>
+          )}
         </div>
       </div>
 

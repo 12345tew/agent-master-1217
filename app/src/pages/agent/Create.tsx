@@ -1,3 +1,4 @@
+import { usePermission } from '@/contexts/PermissionContext';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
@@ -12,7 +13,9 @@ import { agentService } from '@/services/agent';
 import type { AgentRead } from '@/services/agent';
 
 export default function AgentCreate() {
+  const { has } = usePermission();
   const { id } = useParams<{ id: string }>();
+  const canSubmit = id ? has('agent:update') : has('agent:create');
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -99,9 +102,11 @@ export default function AgentCreate() {
         </div>
         <div className="flex gap-2">
           <Button type="button" variant="outline" onClick={() => navigate('/agents')}>取消</Button>
-          <Button type="submit" disabled={loading}>
-            {loading ? '保存中...' : id ? '保存修改' : '创建 Agent'}
-          </Button>
+          {canSubmit && (
+            <Button type="submit" disabled={loading}>
+              {loading ? '保存中...' : id ? '保存修改' : '创建 Agent'}
+            </Button>
+          )}
         </div>
       </div>
 

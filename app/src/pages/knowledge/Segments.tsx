@@ -1,3 +1,4 @@
+import { usePermission } from '@/contexts/PermissionContext';
 import { useState, useEffect } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -14,6 +15,7 @@ import Pagination from '@/components/Pagination';
 const PAGE_SIZE = 5;
 
 export default function KnowledgeSegments() {
+  const { has } = usePermission();
   const { id } = useParams<{ id: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const kbId = Number(id);
@@ -106,13 +108,15 @@ export default function KnowledgeSegments() {
                       <span>文档ID: {seg.document_id}</span>
                     </div>
                     <div className="flex gap-2">
-                      {editingId === seg.id ? (
-                        <>
-                          <Button size="sm" onClick={() => handleSave(seg)}>保存</Button>
-                          <Button variant="outline" size="sm" onClick={() => setEditingId(null)}>取消</Button>
-                        </>
-                      ) : (
-                        <Button variant="ghost" size="sm" onClick={() => handleEdit(seg)}>编辑</Button>
+                      {has('knowledge:update') && (
+                        editingId === seg.id ? (
+                          <>
+                            <Button size="sm" onClick={() => handleSave(seg)}>保存</Button>
+                            <Button variant="outline" size="sm" onClick={() => setEditingId(null)}>取消</Button>
+                          </>
+                        ) : (
+                          <Button variant="ghost" size="sm" onClick={() => handleEdit(seg)}>编辑</Button>
+                        )
                       )}
                     </div>
                   </div>

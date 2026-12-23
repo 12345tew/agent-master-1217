@@ -238,10 +238,12 @@ export default function SystemPermissions() {
                   <TableCell className="text-muted-foreground text-sm">{p.description || '-'}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="sm" title="编辑"
-                        onClick={() => { setEditPerm(p); setFormOpen(true) }}>
-                        <Edit className="h-4 w-4" />
-                      </Button>
+                      {has('permission:update') && (
+                        <Button variant="ghost" size="sm" title="编辑"
+                          onClick={() => { setEditPerm(p); setFormOpen(true) }}>
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                      )}
                       {has('permission:delete') && (
                         <Button variant="ghost" size="sm" title="删除"
                           onClick={() => { setDeleteTarget(p); setDeleteOpen(true) }}>

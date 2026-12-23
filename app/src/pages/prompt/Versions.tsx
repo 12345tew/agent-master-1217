@@ -1,3 +1,4 @@
+import { usePermission } from '@/contexts/PermissionContext';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, RotateCcw } from 'lucide-react';
@@ -9,6 +10,7 @@ import { promptService } from '@/services/prompt';
 import type { PromptVersionRead } from '@/services/prompt';
 
 export default function PromptVersions() {
+  const { has } = usePermission();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [versions, setVersions] = useState<PromptVersionRead[]>([]);
@@ -90,7 +92,7 @@ export default function PromptVersions() {
                         {v.is_current ? <Badge>当前</Badge> : <Badge variant="outline">历史</Badge>}
                       </TableCell>
                       <TableCell>
-                        {!v.is_current && (
+                        {!v.is_current && has('prompt:publish') && (
                           <Button
                             variant="ghost"
                             size="sm"

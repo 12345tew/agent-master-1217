@@ -160,12 +160,16 @@ export default function ToolList() {
                   <TableCell>{getStatusBadge(tool.status)}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="sm" onClick={() => handleToggle(tool)} title={tool.status === 'enabled' ? '停用' : '启用'}>
-                        {tool.status === 'enabled' ? <ToggleRight className="h-4 w-4 text-green-600" /> : <ToggleLeft className="h-4 w-4" />}
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={() => navigate(`/tools/${tool.id}/edit`)}>
-                        <Edit className="h-4 w-4" />
-                      </Button>
+                      {has('tool:update') && (
+                        <Button variant="ghost" size="sm" onClick={() => handleToggle(tool)} title={tool.status === 'enabled' ? '停用' : '启用'}>
+                          {tool.status === 'enabled' ? <ToggleRight className="h-4 w-4 text-green-600" /> : <ToggleLeft className="h-4 w-4" />}
+                        </Button>
+                      )}
+                      {has('tool:update') && (
+                        <Button variant="ghost" size="sm" onClick={() => navigate(`/tools/${tool.id}/edit`)}>
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                      )}
                       {has('tool:delete') && (
                         <Button variant="ghost" size="sm" onClick={() => { setToolToDelete(tool.id); setDeleteDialogOpen(true); }}>
                           <Trash2 className="h-4 w-4 text-destructive" />
