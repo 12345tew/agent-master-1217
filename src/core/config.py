@@ -34,6 +34,17 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = "DEBUG"
     LOG_DIR: str = "logs"
 
+    # OpenAI（智能助手 MVP）—— 通用兜底
+    OPENAI_API_KEY: str = ""
+    OPENAI_BASE_URL: str = ""
+    OPENAI_MODEL: str = "gpt-4o-mini"
+
+    # 各厂商独立 key（智能助手模型选择用）
+    DEEPSEEK_API_KEY: str = ""
+    ZHIPU_API_KEY: str = ""
+    DASHSCOPE_API_KEY: str = ""
+    MOONSHOT_API_KEY: str = ""
+
     @property
     def DATABASE_URL(self) -> str:
         # 本地免 Docker 开发：直接使用 SQLite 文件库，无需安装 MySQL

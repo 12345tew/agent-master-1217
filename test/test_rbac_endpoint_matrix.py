@@ -256,19 +256,12 @@ ENDPOINTS: list[EndpointSpec] = [
         json={"version_id": 1},
     ),
 
-    # ===== 智能助手（5 端点） =====
+    # ===== 智能助手（2 端点） =====
     EndpointSpec(
         "POST", "/api/v1/assistant/chat", "assistant:execute",
         json={"message": "你好"},
     ),
-    EndpointSpec(
-        "POST", "/api/v1/assistant/chat/stream", "assistant:execute",
-        json={"message": "你好"},
-        raw_response=True,
-    ),
-    EndpointSpec("GET", "/api/v1/assistant/sessions", "assistant:execute", expect_ok=True),
-    EndpointSpec("GET", "/api/v1/assistant/sessions/{session_id}", "assistant:execute"),
-    EndpointSpec("DELETE", "/api/v1/assistant/sessions/{session_id}", "assistant:execute"),
+    EndpointSpec("GET", "/api/v1/assistant/models", "assistant:execute", expect_ok=True),
 ]
 
 COUNTED_TABLES = [
@@ -328,7 +321,7 @@ async def _counts(db_session) -> dict[str, int]:
 def test_endpoint_matrix_partitions_all_protected_routes():
     protected = set(protected_routes())
     mapped = {(spec.path, spec.method) for spec in ENDPOINTS}
-    assert len(ENDPOINTS) == 79
+    assert len(ENDPOINTS) == 76
     assert mapped == protected, (
         f"矩阵遗漏: {sorted(protected - mapped)}; 多出: {sorted(mapped - protected)}"
     )
@@ -360,7 +353,7 @@ async def test_no_permission_user_gets_403_on_every_coded_endpoint_without_data_
     before = await _counts(db_session)
 
     coded = [spec for spec in ENDPOINTS if spec.code is not None]
-    assert len(coded) == 77
+    assert len(coded) == 74
 
     failures = []
     for spec in coded:
@@ -460,7 +453,7 @@ async def test_operator_role_matrix(client, db_session, seed_rbac):
                 )
     assert not failures, "operator 角色矩阵不符合预期:\n" + "\n".join(failures)
     # 49 个业务模块挂码端点 + 2 个仅需登录端点
-    assert allowed_count == 51
+    assert allowed_count == 48
 
     # operator 对系统管理域（user/role/permission）的写请求全部被拒，关联表与主表不得变化
     after = await _counts(db_session)

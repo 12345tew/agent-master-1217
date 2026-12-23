@@ -1,72 +1,18 @@
-import type { BackendChatMessage, BackendChatResponse, BackendSession } from '../api/assistant'
-
-const mockMessages: BackendChatMessage[] = [
-  {
-    id: 1,
-    session_id: 1,
-    role: 'assistant',
-    content: '你好！我是智能助手，可以帮你查询平台数据。试试问我：列出我的Agent、有哪些模型、知识库有哪些？',
-    tool_calls: null,
-    created_at: new Date().toISOString(),
-  },
-]
+import type { ChatRequest, ChatResponse, ModelOption } from '../api/assistant'
 
 export const mockAssistantService = {
-  async chat(message: string, sessionId?: number): Promise<BackendChatResponse> {
-    const userMsg: BackendChatMessage = {
-      id: Date.now(),
-      session_id: sessionId ?? 1,
-      role: 'user',
-      content: message,
-      tool_calls: null,
-      created_at: new Date().toISOString(),
-    }
-    const assistantMsg: BackendChatMessage = {
-      id: Date.now() + 1,
-      session_id: sessionId ?? 1,
-      role: 'assistant',
-      content: `这是 Mock 回复。你刚才说的是：「${message}」`,
-      tool_calls: { intent: 'mock' },
-      created_at: new Date().toISOString(),
-    }
+  async chat(req: ChatRequest): Promise<ChatResponse> {
+    await new Promise(r => setTimeout(r, 300))
     return {
-      session_id: sessionId ?? 1,
-      reply: assistantMsg.content,
-      tool_calls: [{ intent: 'mock' }],
-      messages: [...mockMessages, userMsg, assistantMsg],
+      reply: `这是 Mock 回复（使用模型 ${req.model ?? 'default'}）。你刚才说的是：「${req.message}」`,
     }
   },
 
-  async listSessions(): Promise<BackendSession[]> {
+  async listModels(): Promise<ModelOption[]> {
     return [
-      {
-        id: 1,
-        title: 'Mock 会话',
-        status: 'active',
-        created_at: new Date().toISOString(),
-        message_count: 3,
-      },
+      { id: 'deepseek-chat', name: 'DeepSeek Chat' },
+      { id: 'glm-4-flash', name: '智谱 GLM-4 Flash' },
+      { id: 'qwen-turbo', name: '通义千问 Turbo' },
     ]
-  },
-
-  async getSessionMessages(_sessionId: number): Promise<BackendChatMessage[]> {
-    return mockMessages
-  },
-
-  async deleteSession(_sessionId: number): Promise<void> {
-    await new Promise(r => setTimeout(r, 200))
-  },
-
-  async chatStream(
-    message: string,
-    _sessionId: number | undefined,
-    onChunk: (chunk: string) => void,
-  ): Promise<void> {
-    // Mock 模式：模拟逐字输出
-    const reply = `这是 Mock 回复。你刚才说的是：「${message}」`
-    for (const ch of reply) {
-      await new Promise(r => setTimeout(r, 30))
-      onChunk(ch)
-    }
   },
 }

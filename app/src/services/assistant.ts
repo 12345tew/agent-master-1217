@@ -4,8 +4,4 @@ import { apiAssistantService } from './api/assistant'
 
 export const assistantService = USE_MOCK ? mockAssistantService : apiAssistantService
 
-export type {
-  BackendChatMessage,
-  BackendChatResponse,
-  BackendSession,
-} from './api/assistant'
+export type { ChatRequest, ChatResponse, ModelOption } from './api/assistant'

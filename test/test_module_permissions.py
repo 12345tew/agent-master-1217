@@ -99,12 +99,9 @@ ENDPOINT_PERMISSIONS: dict[tuple[str, str], str] = {
     ("PUT", "/api/v1/permissions/{permission_id}"): "permission:update",
     ("DELETE", "/api/v1/permissions/{permission_id}"): "permission:delete",
 
-    # 智能助手（4 端点 → 1 码）
+    # 智能助手（2 端点 → 1 码）
     ("POST", "/api/v1/assistant/chat"): "assistant:execute",
-    ("POST", "/api/v1/assistant/chat/stream"): "assistant:execute",
-    ("GET", "/api/v1/assistant/sessions"): "assistant:execute",
-    ("GET", "/api/v1/assistant/sessions/{session_id}"): "assistant:execute",
-    ("DELETE", "/api/v1/assistant/sessions/{session_id}"): "assistant:execute",
+    ("GET", "/api/v1/assistant/models"): "assistant:execute",
 }
 
 

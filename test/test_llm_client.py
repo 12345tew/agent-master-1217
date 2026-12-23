@@ -1,28 +1,44 @@
+"""MVP 版 llm_client 测试。"""
 import pytest
-from src.core.llm_client import RuleBasedClient, get_llm_client
-
-pytestmark = pytest.mark.asyncio
-
-
-async def test_rule_based_detects_agent_intent():
-    client = RuleBasedClient()
-    reply = await client.chat([{"role": "user", "content": "列出我的Agent"}])
-    assert "agent" in reply.lower() or "Agent" in reply
+from unittest.mock import patch, AsyncMock
+from src.core import llm_client
 
 
-async def test_rule_based_detects_model_intent():
-    client = RuleBasedClient()
-    reply = await client.chat([{"role": "user", "content": "有哪些模型"}])
-    assert "model" in reply.lower() or "模型" in reply
+class _FakeMsg:
+    content = "你好，我是 AI。"
 
 
-async def test_rule_based_fallback_for_unknown():
-    client = RuleBasedClient()
-    reply = await client.chat([{"role": "user", "content": "今天天气如何"}])
-    assert len(reply) > 0  # 兜底返回，不抛异常
+class _FakeChoice:
+    message = _FakeMsg()
 
 
-async def test_factory_returns_rule_based_when_no_model(db_session):
-    """无默认模型时，工厂返回 RuleBasedClient（兜底）"""
-    client = await get_llm_client(db_session)
-    assert isinstance(client, RuleBasedClient)
+class _FakeResp:
+    choices = [_FakeChoice()]
+
+
+@pytest.mark.asyncio
+async def test_chat_completion_returns_reply():
+    """chat_completion 应把 LLM 返回的文本原样返回。"""
+    mock_create = AsyncMock(return_value=_FakeResp())
+    fake_client = type("FakeClient", (), {})()
+    fake_client.chat = type("FakeChat", (), {})()
+    fake_client.chat.completions = type("FakeCompletions", (), {})()
+    fake_client.chat.completions.create = mock_create
+
+    with patch.object(llm_client, "_get_client", return_value=(fake_client, "deepseek-chat")):
+        reply = await llm_client.chat_completion("你好")
+
+        assert reply == "你好，我是 AI。"
+        mock_create.assert_awaited_once()
+
+
+def test_get_client_raises_when_no_key_configured():
+    """所有厂商 key 都为空时应抛 RuntimeError。"""
+    with patch.object(llm_client, "get_settings") as mock_settings:
+        mock_settings.return_value.DEEPSEEK_API_KEY = ""
+        mock_settings.return_value.ZHIPU_API_KEY = ""
+        mock_settings.return_value.DASHSCOPE_API_KEY = ""
+        mock_settings.return_value.MOONSHOT_API_KEY = ""
+        mock_settings.return_value.OPENAI_API_KEY = ""
+        with pytest.raises(RuntimeError, match="API Key"):
+            llm_client._get_client()
