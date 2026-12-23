@@ -21,6 +21,7 @@ import src.modules.prompt.model  # noqa: F401
 import src.modules.knowledge.model  # noqa: F401
 import src.modules.tool.model  # noqa: F401
 import src.modules.agent.model  # noqa: F401
+import src.modules.assistant.model  # noqa: F401
 
 from src.infra.database import get_db
 from src.main import app

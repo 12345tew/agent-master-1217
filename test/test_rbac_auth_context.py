@@ -3,7 +3,7 @@
 覆盖：
 - 公开端点（/health、/captcha GET/POST、/auth/login）无需 token；
 - GET /users/me、GET /users/me/permissions 仅需登录，无权限码也可访问；
-- 超管在 /users/me/permissions 返回全部 49 条权限码；
+- 超管在 /users/me/permissions 返回全部 50 条权限码；
 - 普通用户返回排序后的权限并集（多角色并集、去重）；
 - 无 token / 非法 token / 过期 token / 用户不存在 / 账号禁用 的 401 语义；
 - 权限撤销后同一 token 立即生效（无需重新登录），恢复后立即恢复。
@@ -126,15 +126,15 @@ async def test_me_requires_login_and_returns_any_authenticated_user(client, seed
 
 
 @pytest.mark.asyncio
-async def test_me_permissions_superuser_returns_all_49_codes(client, seed_rbac):
+async def test_me_permissions_superuser_returns_all_codes(client, seed_rbac):
     resp = await client.get(
         "/api/v1/users/me/permissions",
         headers=_headers(seed_rbac["admin"]["token"]),
     )
     data = resp.json()["data"]
     assert data["is_superuser"] is True
-    assert len(data["permissions"]) == 49
-    assert len(set(data["permissions"])) == 49
+    assert len(data["permissions"]) == len(PERMISSION_CODES)
+    assert len(set(data["permissions"])) == len(PERMISSION_CODES)
     assert set(data["permissions"]) == set(PERMISSION_CODES)
     assert "super_admin" in data["roles"]
 
@@ -158,7 +158,7 @@ async def test_me_permissions_normal_users_are_sorted_role_templates(client, see
     assert odata["is_superuser"] is False
     assert odata["roles"] == ["operator"]
     assert odata["permissions"] == sorted(role_permission_template("operator"))
-    assert len(odata["permissions"]) == 26
+    assert len(odata["permissions"]) == len(role_permission_template("operator"))
 
 
 @pytest.mark.asyncio

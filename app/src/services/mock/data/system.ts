@@ -405,4 +405,5 @@ export const mockPermissions = [
   { id: 47, code: 'system:audit', name: '审计日志查看', description: null },
   { id: 48, code: 'system:alert', name: '告警规则管理', description: null },
   { id: 49, code: 'system:settings', name: '系统配置', description: null },
+  { id: 50, code: 'assistant:execute', name: '智能助手使用', description: null },
 ];

@@ -1,19 +1,20 @@
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
-import { 
-  Bot, 
-  Settings, 
-  Database, 
-  FileText, 
-  LayoutDashboard, 
-  Brain, 
-  Wrench, 
-  MessageSquare, 
+import {
+  Bot,
+  Settings,
+  Database,
+  FileText,
+  LayoutDashboard,
+  Brain,
+  Wrench,
+  MessageSquare,
   BarChart3,
   ChevronRight,
   ChevronDown,
   User,
   LogOut,
-  Home
+  Home,
+  Sparkles
 } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
@@ -37,6 +38,7 @@ export default function DashboardLayout() {
   // permission 为 null 表示「登录即可见」；其余按权限码过滤（PROJECT_SPEC_V2 §2.5.7(2)）
   const menuItems = [
     { path: '/', icon: LayoutDashboard, label: '工作台', permission: null as string | null },
+    { path: '/assistant', icon: Sparkles, label: '智能助手', permission: 'assistant:execute' },
     { path: '/agents', icon: Bot, label: 'Agent管理', permission: 'agent:read' },
     { path: '/models', icon: Brain, label: '模型管理', permission: 'model:read' },
     { path: '/prompts', icon: FileText, label: 'Prompt管理', permission: 'prompt:read' },

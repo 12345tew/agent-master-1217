@@ -39,6 +39,8 @@ ENFORCED_CODES: frozenset[str] = frozenset({
     "role:read", "role:create", "role:update", "role:delete", "role:assign-permission",
     # 权限（/api/v1/permissions）
     "permission:read", "permission:create", "permission:update", "permission:delete",
+    # 智能助手（/api/v1/assistant）
+    "assistant:execute",
 })
 
 # 前端预留的权限码：后端暂未实现对应模块，仅用于菜单/页面显隐，6 条
@@ -102,6 +104,7 @@ PERMISSION_CODES: dict[str, str] = {
     "system:audit": "审计日志查看",
     "system:alert": "告警规则管理",
     "system:settings": "系统配置",
+    "assistant:execute": "智能助手使用",
 }
 
 # 预置角色（附录 B）。super_admin 的实际能力来自 User.is_superuser，此处绑定权限仅用于展示一致。

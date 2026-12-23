@@ -6,10 +6,15 @@ from src.core.permission_codes import (
 
 
 def test_total_code_count():
-    assert len(PERMISSION_CODES) == 49
-    assert len(ENFORCED_CODES) == 43
+    assert len(PERMISSION_CODES) == 50
+    assert len(ENFORCED_CODES) == 44
     assert len(RESERVED_CODES) == 6
-    assert len(ENFORCED_CODES) + len(RESERVED_CODES) == 49
+    assert len(ENFORCED_CODES) + len(RESERVED_CODES) == 50
+
+
+def test_assistant_use_code_exists():
+    assert "assistant:execute" in ENFORCED_CODES
+    assert PERMISSION_CODES["assistant:execute"] == "智能助手使用"
 
 
 def test_no_wildcards():

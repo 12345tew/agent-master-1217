@@ -1,6 +1,6 @@
 """RBAC 端点级授权矩阵。
 
-覆盖全部 74 个受保护端点（72 个挂权限码 + 2 个仅需登录）：
+覆盖全部 78 个受保护端点（76 个挂权限码 + 2 个仅需登录）：
 - 无任何权限的用户访问每个挂码端点 → body.code == 403、消息含缺少的权限码、无数据变更；
 - viewer 角色矩阵：只读端点放行，所有写端点 403 且无数据变更；
 - operator 角色矩阵：业务模块读写（不含 delete）放行，delete 与系统管理域（user/role/permission）全部 403；
@@ -42,6 +42,7 @@ class EndpointSpec:
     files: dict[str, tuple[str, bytes, str]] | None = None
     expect_ok: bool = False          # 有权限时业务码应为 200
     concrete: str | None = None      # 覆盖默认的“把 {x} 替换成 9999”
+    raw_response: bool = False       # SSE/非JSON端点：矩阵只验证 status_code，不解析 body
 
     def build_concrete(self, ctx: dict[str, int]) -> str:
         if self.concrete is not None:
@@ -254,6 +255,20 @@ ENDPOINTS: list[EndpointSpec] = [
         "POST", "/api/v1/agents/{agent_id}/rollback", "agent:publish",
         json={"version_id": 1},
     ),
+
+    # ===== 智能助手（5 端点） =====
+    EndpointSpec(
+        "POST", "/api/v1/assistant/chat", "assistant:execute",
+        json={"message": "你好"},
+    ),
+    EndpointSpec(
+        "POST", "/api/v1/assistant/chat/stream", "assistant:execute",
+        json={"message": "你好"},
+        raw_response=True,
+    ),
+    EndpointSpec("GET", "/api/v1/assistant/sessions", "assistant:execute", expect_ok=True),
+    EndpointSpec("GET", "/api/v1/assistant/sessions/{session_id}", "assistant:execute"),
+    EndpointSpec("DELETE", "/api/v1/assistant/sessions/{session_id}", "assistant:execute"),
 ]
 
 COUNTED_TABLES = [
@@ -265,6 +280,18 @@ COUNTED_TABLES = [
 
 def _headers(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
+
+
+def _safe_json(spec: EndpointSpec, resp):
+    """SSE/非JSON端点：先尝试解析 JSON（权限拦截时返回的是 JSON 错误体），
+    解析失败才用伪 body（说明已进入流式生成器，权限已通过）。"""
+    if spec.raw_response:
+        try:
+            return resp.json()
+        except Exception:
+            # 进入了 SSE 流，权限已通过
+            return {"code": 200, "message": "ok", "data": None}
+    return resp.json()
 
 
 async def _call(client, spec: EndpointSpec, headers: dict[str, str],
@@ -301,7 +328,7 @@ async def _counts(db_session) -> dict[str, int]:
 def test_endpoint_matrix_partitions_all_protected_routes():
     protected = set(protected_routes())
     mapped = {(spec.path, spec.method) for spec in ENDPOINTS}
-    assert len(ENDPOINTS) == 74
+    assert len(ENDPOINTS) == 79
     assert mapped == protected, (
         f"矩阵遗漏: {sorted(protected - mapped)}; 多出: {sorted(mapped - protected)}"
     )
@@ -311,7 +338,7 @@ def test_endpoint_matrix_partitions_all_protected_routes():
         f"未映射的权限码: {set(ENFORCED_CODES) - coded_codes}; "
         f"多映射: {coded_codes - set(ENFORCED_CODES)}"
     )
-    assert len(PERMISSION_CODES) == 49
+    assert len(PERMISSION_CODES) == 50
 
 
 @pytest.mark.asyncio
@@ -333,12 +360,12 @@ async def test_no_permission_user_gets_403_on_every_coded_endpoint_without_data_
     before = await _counts(db_session)
 
     coded = [spec for spec in ENDPOINTS if spec.code is not None]
-    assert len(coded) == 72
+    assert len(coded) == 77
 
     failures = []
     for spec in coded:
         resp = await _call(client, spec, headers, ctx)
-        body = resp.json()
+        body = _safe_json(spec, resp)
         expected_msg = f"缺少 {spec.code}"
         if (
             resp.status_code != 200
@@ -367,7 +394,7 @@ async def test_viewer_role_matrix(client, db_session, seed_rbac):
     for spec in ENDPOINTS:
         allowed = spec.code is None or spec.code in allowed_codes
         resp = await _call(client, spec, headers, ctx)
-        body = resp.json()
+        body = _safe_json(spec, resp)
         if allowed:
             allowed_count += 1
             if resp.status_code != 200 or body.get("code") == 403:
@@ -409,7 +436,7 @@ async def test_operator_role_matrix(client, db_session, seed_rbac):
     for spec in ENDPOINTS:
         allowed = spec.code is None or spec.code in allowed_codes
         resp = await _call(client, spec, headers, ctx)
-        body = resp.json()
+        body = _safe_json(spec, resp)
         if allowed:
             allowed_count += 1
             if resp.status_code != 200 or body.get("code") == 403:
@@ -432,8 +459,8 @@ async def test_operator_role_matrix(client, db_session, seed_rbac):
                     f"实际 status={resp.status_code}, body={body}"
                 )
     assert not failures, "operator 角色矩阵不符合预期:\n" + "\n".join(failures)
-    # 44 个业务模块挂码端点 + 2 个仅需登录端点
-    assert allowed_count == 46
+    # 49 个业务模块挂码端点 + 2 个仅需登录端点
+    assert allowed_count == 51
 
     # operator 对系统管理域（user/role/permission）的写请求全部被拒，关联表与主表不得变化
     after = await _counts(db_session)
@@ -452,7 +479,7 @@ async def test_admin_superuser_matrix(client, db_session, seed_rbac):
     failures = []
     for spec in ENDPOINTS:
         resp = await _call(client, spec, headers, ctx)
-        body = resp.json()
+        body = _safe_json(spec, resp)
         if resp.status_code != 200 or body.get("code") == 403:
             failures.append(
                 f"超管被拦截 {spec.method} {spec.path}: status={resp.status_code}, body={body}"
@@ -487,7 +514,7 @@ async def test_non_superuser_with_required_codes_is_not_blocked(
     failures = []
     for spec in ENDPOINTS:
         resp = await _call(client, spec, headers, ctx)
-        body = resp.json()
+        body = _safe_json(spec, resp)
         if resp.status_code != 200 or body.get("code") == 403:
             failures.append(
                 f"{spec.method} {spec.path}: status={resp.status_code}, body={body}"

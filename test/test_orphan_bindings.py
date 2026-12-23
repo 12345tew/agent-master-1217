@@ -125,4 +125,4 @@ async def test_seed_does_not_leave_stale_grants_on_other_roles(db_session):
 
     codes = await _codes_for_role(db_session, role.id)
     assert codes == set(), f"非预置角色凭空获得权限: {codes}"
-    assert len(PERMISSION_CODES) == 49
+    assert len(PERMISSION_CODES) == 50
