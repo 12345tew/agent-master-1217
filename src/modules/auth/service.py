@@ -8,7 +8,6 @@ from src.core.exceptions import BizException
 from src.utils.password_utils import verify_password
 from src.utils.jwt_utils import encode_jwt
 from datetime import datetime, timezone
-from loguru import logger
 
 
 # 未来推荐，每个svc 注入 db: AsyncSession 和 redis: Redis
@@ -46,8 +45,5 @@ class AuthService:
         payload = {"sub": str(user.id), "username": user.username, "email": user.email}
 
         token = encode_jwt(payload)
-        logger.info(f"生成token: {token}")
-
-
 
         return TokenResponse(access_token=token)

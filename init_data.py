@@ -457,6 +457,7 @@ async def seed_auth(db) -> None:
         perm = existing_perms.get(code)
         if perm:
             perm.name = name
+            perm.description = None
         else:
             db.add(Permission(code=code, name=name, description=None))
     await db.flush()
@@ -492,6 +493,7 @@ async def seed_auth(db) -> None:
         role = roles.get(code)
         if role:
             role.name = name
+            role.description = f"系统预置角色：{name}"
         else:
             role = Role(code=code, name=name, description=f"系统预置角色：{name}")
             db.add(role)

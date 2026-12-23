@@ -44,8 +44,7 @@ async def get_current_user(
     try:
         payload = verify_jwt(token)
         user_id = int(payload.get("sub"))
-    except Exception as e:
-        print(f"token 校验失败: {e}")
+    except Exception:
         raise BizException(code=401, message="未登录或 token 已过期")
 
     user = await db.get(User, user_id)
